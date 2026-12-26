@@ -31,7 +31,7 @@ public class CombatGoal<T extends PathAwareEntity & Fighter> extends Goal {
     @Override
     public boolean canStart() {
         LivingEntity target = mob.getTarget();
-        return target != null && target.isAlive();
+        return !mob.isBaby() && target != null && target.isAlive();
     }
 
     @Override

@@ -470,7 +470,18 @@
         12,
         87
        ]
-      },
+      }
+     ]
+    },
+    {
+     "name": "whiskers",
+     "pivot": [
+      0,
+      19,
+      -5
+     ],
+     "parent": "head",
+     "cubes": [
       {
        "origin": [
         0.5,

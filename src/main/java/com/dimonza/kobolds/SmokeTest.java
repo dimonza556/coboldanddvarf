@@ -71,6 +71,7 @@ public final class SmokeTest {
         }
         natural(world, "triton_ruins");
         natural(world, "triton_grotto");
+        world.setTimeOfDay(13000);      // evening: villagers should gather at their bells
         ticks = 0;
     }
 
@@ -119,7 +120,12 @@ public final class SmokeTest {
     }
 
     private static void tick(MinecraftServer server) {
-        if (ticks < 0 || ++ticks < 300) return;
+        if (ticks < 0) return;
+        if (++ticks == 280) {
+            // a creeper-sized blast in the dwarf tavern: someone has to remember what stood there
+            server.getOverworld().createExplosion(null, 623.5, -33, 42.5, 2.5f, net.minecraft.world.World.ExplosionSourceType.TNT);
+        }
+        if (ticks < 300) return;
         ticks = -1;
         ServerWorld world = server.getOverworld();
         Box all = new Box(-50, -64, -50, 1200, 40, 100);
@@ -130,6 +136,15 @@ public final class SmokeTest {
                 world.getEntitiesByClass(com.dimonza.kobolds.entity.TritonEntity.class, all, e -> true).size());
         LOG.info("OK triton structures: fish={}",
                 world.getEntitiesByClass(net.minecraft.entity.passive.FishEntity.class, all, e -> true).size());
+        java.util.List<? extends com.dimonza.kobolds.entity.FolkEntity> folk =
+                world.getEntitiesByClass(com.dimonza.kobolds.entity.FolkEntity.class, all, e -> true);
+        LOG.info("OK life: folk={} children={} sitting={} dancing={} talking={} repairsQueued={} dogs={}", folk.size(),
+                folk.stream().filter(f -> f.isBaby()).count(),
+                folk.stream().filter(f -> f.activity() == com.dimonza.kobolds.entity.FolkEntity.POSE_SIT).count(),
+                folk.stream().filter(f -> f.activity() == com.dimonza.kobolds.entity.FolkEntity.POSE_DANCE).count(),
+                folk.stream().filter(f -> !f.speech().isEmpty()).count(),
+                folk.stream().mapToInt(f -> f.pendingRepairs()).sum(),
+                world.getEntitiesByClass(com.dimonza.kobolds.entity.MechDogEntity.class, all, e -> true).size());
         LOG.info("SMOKE DONE");
         server.stop(false);
     }

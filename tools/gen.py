@@ -138,8 +138,9 @@ def dwarf():
     C('head',-5,20,-2,1,3,2,'skin'); C('head',4,20,-2,1,3,2,'skin')
     C('head',-4,21,3,8,2,1,'beard')
     C('head',-4,23,-6,3,1,1,'beard'); C('head',1,23,-6,3,1,1,'beard')
-    C('head',-4.5,19,-6,4,2,2,'beard'); C('head',.5,19,-6,4,2,2,'beard')  # moustache
-    C('head',-5,18,-4,1,4,4,'beard'); C('head',4,18,-4,1,4,4,'beard')
+    B('whiskers',(0,19,-5),'head')
+    C('whiskers',-4.5,19,-6,4,2,2,'beard'); C('whiskers',.5,19,-6,4,2,2,'beard')  # moustache
+    C('whiskers',-5,18,-4,1,4,4,'beard'); C('whiskers',4,18,-4,1,4,4,'beard')
     B('beard',(0,19,-5),'head')
     C('beard',-4,15,-7,8,4,2,'beard'); C('beard',-5,16,-6,1,3,2,'beard'); C('beard',4,16,-6,1,3,2,'beard')
     C('beard',-3,13,-7.2,6,2,2,'beard')
@@ -243,6 +244,22 @@ def kobold():
     return m
 
 # ---------- animations (internal space: +x rot = limb swings forward) ----------
+def mech_dog():
+    m=Model('mech_dog'); B=m.bone; C=m.cube
+    B('root',(0,0,0)); B('body',(0,7,0),'root')
+    C('body',-3,5,-5,6,6,10,'gold'); C('body',-3.5,6,-2,7,4,4,'iron',inflate=.1); C('body',-1,11,-3,2,1,6,'iron')
+    B('head',(0,10,-5),'body')
+    C('head',-3,8,-10,6,6,5,'gold'); C('head',-2,8,-13,4,3,3,'iron'); C('head',-.5,10.5,-13.5,1,1,1,'hole')
+    for sx in (-1,1):
+        C('head',sx*2-.5,11,-10.3,1,2,1,'lamp',glow=True)
+        C('head',sx*2.5-1,14,-8,2,3,1,'leather')
+    for name,x,z in (('leg_fr',2,-3.5),('leg_fl',-2,-3.5),('leg_br',2,3.5),('leg_bl',-2,3.5)):
+        B(name,(x,6,z),'root')
+        C(name,x-1,1,z-1,2,5,2,'iron'); C(name,x-1.5,0,z-2,3,1,3,'gold')
+    B('tail',(0,10,5),'body')
+    C('tail',-.5,10,5,1,1,4,'iron'); C('tail',-1.5,9,8,3,3,1,'gold')
+    return m
+
 def keys(length,n,fn):
     return {round(length*i/n,3):[round(v,2) for v in fn(i/n)] for i in range(n+1)}
 def K(*pairs): return {t:list(v) for t,v in pairs}
@@ -301,10 +318,26 @@ def dwarf_anims():
         head=R(K((0,(0,0,0)),(.35,(-4,15,0)),(1.1,(-4,15,0)),(1.6,(0,0,0)))),
         beard=R(K((0,(0,0,0)),(.7,(0,0,0)),(.82,(18,0,0)),(1.1,(0,0,0)))),
         muzzle={'scale':K((0,(0,0,0)),(.69,(0,0,0)),(.72,(1,1,1)),(.82,(1.7,1.7,1.7)),(.9,(0,0,0)),(1.6,(0,0,0)))})
+    a['sit']=A(2.4,True,
+        root=P(K((0,(0,-5,0)),(2.4,(0,-5,0)))),
+        leg_r=R(K((0,(-84,0,0)),(2.4,(-84,0,0)))), leg_l=R(K((0,(-84,0,0)),(2.4,(-84,0,0)))),
+        head=R(keys(2.4,12,lambda p:(5*sin(TAU*p),4*sin(TAU*p),0))), beard=R(wave(2.4,12,0,3)),
+        arm_l=R(wave(2.4,12,2,3)), arm_r=R(wave(2.4,12,2,-3)))
+    a['dance']=A(1.2,True,
+        root=P(keys(1.2,12,lambda p:(1.2*sin(TAU*p),1.8*abs(sin(TAU*p)),0))),
+        body=R(keys(1.2,12,lambda p:(0,16*sin(TAU*p),7*sin(TAU*p)))), head=R(keys(1.2,12,lambda p:(6*sin(2*TAU*p),0,-10*sin(TAU*p)))),
+        arm_r=R(keys(1.2,12,lambda p:(0,0,95+28*sin(TAU*p)))), arm_l=R(keys(1.2,12,lambda p:(-20,0,-95+28*sin(TAU*p)))),
+        leg_r=R(keys(1.2,12,lambda p:(-28*max(0,sin(TAU*p)),0,0))), leg_l=R(keys(1.2,12,lambda p:(-28*max(0,-sin(TAU*p)),0,0))),
+        beard=R(wave(1.2,12,0,9,0,2)), lantern=R(wave(1.2,12,0,25)))
     a['greet']['bones']['gun']={'scale':K((0,(1,1,1)),(.15,(0,0,0)),(2.25,(0,0,0)),(2.4,(1,1,1)))}
     for k,v in a.items():
         if k!='shoot': v['bones']['muzzle']={'scale':K((0,(0,0,0)),(v['length'],(0,0,0)))}
     return a
+
+def mech_dog_anims():
+    return {'idle':A(2,True,head=R(keys(2,12,lambda p:(4*sin(TAU*p),12*sin(TAU*p),0))), tail=R(wave(2,24,1,35,0,4))),
+            'walk':A(.6,True,leg_fr=R(wave(.6,8,0,35)), leg_bl=R(wave(.6,8,0,35)), leg_fl=R(wave(.6,8,0,-35)), leg_br=R(wave(.6,8,0,-35)),
+                     root=P(keys(.6,8,lambda p:(0,.6*abs(sin(TAU*p)),0))), tail=R(wave(.6,8,1,30,0,2)), head=R(wave(.6,8,0,5,0,2)))}
 
 def bake_sling(an):
     """world-space vertical wheel beside the body, converted to the sling bone's local rotation"""
@@ -430,7 +463,7 @@ def export(m,anims):
     def uri(i):
         o=io.BytesIO(); i.save(o,'PNG'); return 'data:image/png;base64,'+base64.b64encode(o.getvalue()).decode()
     view=dict(W=m.W,H=m.H,bones=m.bones,tex=uri(img),glow=uri(glow),
-        anims={k:dict(label=LABEL[k],length=a['length'],bones={bn:{ch:sorted(kf.items()) for ch,kf in c.items()} for bn,c in a['bones'].items()}) for k,a in anims.items()})
+        anims={k:dict(label=LABEL.get(k,k),length=a['length'],bones={bn:{ch:sorted(kf.items()) for ch,kf in c.items()} for bn,c in a['bones'].items()}) for k,a in anims.items()})
     print(n,len(bones),'bones',sum(len(b['cubes']) for b in m.bones),'cubes',m.W,m.H)
     return view
 

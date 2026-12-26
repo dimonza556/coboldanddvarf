@@ -12,21 +12,14 @@ import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.passive.MerchantEntity;
-import net.minecraft.entity.passive.PassiveEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
 import net.minecraft.village.TradeOffer;
 import net.minecraft.village.TradeOfferList;
 import net.minecraft.world.World;
-import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.Animation;
@@ -36,11 +29,12 @@ import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 /** Friendly trader who fights kobolds and monsters. */
-public class DwarfEntity extends MerchantEntity implements GeoEntity, Fighter {
+public class DwarfEntity extends FolkEntity implements Fighter {
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.dwarf.idle");
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("animation.dwarf.walk");
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-    private int greetCooldown;
+    private static final RawAnimation SIT = RawAnimation.begin().thenLoop("animation.dwarf.sit");
+    private static final RawAnimation DANCE = RawAnimation.begin().thenLoop("animation.dwarf.dance");
 
     public DwarfEntity(EntityType<? extends DwarfEntity> type, World world) {
         super(type, world);
@@ -62,33 +56,18 @@ public class DwarfEntity extends MerchantEntity implements GeoEntity, Fighter {
         goalSelector.add(1, new StopFollowingCustomerGoal(this));
         goalSelector.add(1, new LookAtCustomerGoal(this));
         goalSelector.add(2, new CombatGoal<>(this, 1.1, "axe_attack", 13, "shoot", 14));
+        goalSelector.add(3, new net.minecraft.entity.ai.goal.FleeEntityGoal<>(this, net.minecraft.entity.mob.HostileEntity.class, 8, 1.0, 1.2) {
+            @Override
+            public boolean canStart() {
+                return isBaby() && super.canStart();
+            }
+        });
+        goalSelector.add(4, new RoutineGoal());
         goalSelector.add(5, new WanderAroundFarGoal(this, 0.7));
         goalSelector.add(6, new LookAtEntityGoal(this, PlayerEntity.class, 8));
         goalSelector.add(7, new LookAroundGoal(this));
         targetSelector.add(1, new RevengeGoal(this).setGroupRevenge());
         targetSelector.add(2, new ActiveTargetGoal<>(this, KoboldEntity.class, true));
-    }
-
-    @Override
-    protected void mobTick() {
-        super.mobTick();
-        if (greetCooldown > 0) {
-            greetCooldown--;
-        } else if (getTarget() == null && age % 10 == 0 && getWorld().getClosestPlayer(this, 5) != null) {
-            playAction("greet");
-            greetCooldown = 20 * 30;
-        }
-        if (age % 100 == 0 && getHealth() < getMaxHealth()) heal(1);
-    }
-
-    @Override
-    public ActionResult interactMob(PlayerEntity player, Hand hand) {
-        if (!isAlive() || hasCustomer() || getTarget() == player) return super.interactMob(player, hand);
-        if (!getWorld().isClient && !getOffers().isEmpty()) {
-            setCustomer(player);
-            sendOffers(player, getDisplayName(), 1);
-        }
-        return ActionResult.success(getWorld().isClient);
     }
 
     @Override
@@ -111,38 +90,40 @@ public class DwarfEntity extends MerchantEntity implements GeoEntity, Fighter {
     }
 
     @Override
-    protected void afterUsing(TradeOffer offer) {
-        int xp = 3 + random.nextInt(4);
-        getWorld().spawnEntity(new net.minecraft.entity.ExperienceOrbEntity(getWorld(), getX(), getY() + 0.5, getZ(), xp));
-    }
-
-    /** Offers restock over time. */
-    @Override
-    public void tickMovement() {
-        super.tickMovement();
-        if (!getWorld().isClient && age % 24000 == 0 && offers != null) {
-            for (TradeOffer offer : offers) offer.resetUses();
-        }
-    }
-
-    public boolean isLeveledMerchant() {
-        return false;
+    protected String voice() {
+        return "dwarf";
     }
 
     @Override
-    public PassiveEntity createChild(ServerWorld world, PassiveEntity other) {
-        return null;
+    protected boolean likes(ItemStack stack) {
+        return stack.isOf(Items.GOLD_INGOT) || stack.isOf(Items.CAKE) || stack.isOf(Items.PUMPKIN_PIE) || stack.isOf(Items.COOKED_BEEF);
     }
 
     @Override
-    public boolean canImmediatelyDespawn(double distanceSquared) {
-        return false;
+    protected ItemStack presentFor(PlayerEntity friend) {
+        return switch (random.nextInt(4)) {
+            case 0 -> new ItemStack(Items.IRON_INGOT, 3);
+            case 1 -> new ItemStack(Items.BREAD, 5);
+            case 2 -> new ItemStack(Items.TORCH, 16);
+            default -> new ItemStack(Items.GOLD_NUGGET, 6);
+        };
     }
 
     @Override
-    public boolean damage(DamageSource source, float amount) {
-        if (source.getAttacker() instanceof DwarfEntity) return false;
-        return super.damage(source, amount);
+    protected boolean isWorkplace(net.minecraft.block.BlockState state) {
+        return state.isIn(net.minecraft.registry.tag.BlockTags.ANVIL) || state.isOf(net.minecraft.block.Blocks.SMITHING_TABLE)
+                || state.isOf(net.minecraft.block.Blocks.BLAST_FURNACE) || state.isOf(net.minecraft.block.Blocks.GRINDSTONE)
+                || state.isOf(net.minecraft.block.Blocks.FURNACE);
+    }
+
+    @Override
+    protected void workSwing() {
+        playAction("axe_attack");
+    }
+
+    @Override
+    protected void greetGesture() {
+        playAction("greet");
     }
 
     @Override
@@ -176,7 +157,8 @@ public class DwarfEntity extends MerchantEntity implements GeoEntity, Fighter {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "move", 5, state -> state.setAndContinue(state.isMoving() ? WALK : IDLE)));
+        controllers.add(new AnimationController<>(this, "move", 5, state -> state.setAndContinue(state.isMoving() ? WALK
+                : activity() == POSE_SIT ? SIT : activity() == POSE_DANCE ? DANCE : IDLE)));
         AnimationController<DwarfEntity> action = new AnimationController<>(this, "action", 3, state -> PlayState.STOP);
         for (String name : new String[]{"greet", "axe_attack", "shoot"}) {
             action.triggerableAnim(name, RawAnimation.begin().then("animation.dwarf." + name, Animation.LoopType.PLAY_ONCE));

@@ -15,6 +15,7 @@ public class KoboldsDwarvesClient implements ClientModInitializer {
         EntityRendererRegistry.register(KoboldsDwarves.DRILL, context -> new MobRenderer<>(context, "dwarf_drill", 1.0f));
         KoboldsDwarves.TRITONS.forEach((kind, type) -> EntityRendererRegistry.register(type,
                 context -> new MobRenderer<>(context, "triton_" + kind.name().toLowerCase(java.util.Locale.ROOT), 0.85f)));
+        EntityRendererRegistry.register(KoboldsDwarves.MECH_DOG, context -> new MobRenderer<>(context, "mech_dog", 1.0f));
         EntityRendererRegistry.register(KoboldsDwarves.SHOT, FlyingItemEntityRenderer::new);
         BlockEntityRendererFactories.register(KoboldsDwarves.GEAR_ENTITY, context -> new GearRenderer());
     }

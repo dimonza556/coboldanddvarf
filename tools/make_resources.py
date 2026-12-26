@@ -19,7 +19,7 @@ exec(compile(src, 'gen', 'exec'), {'__name__': 'gen'})
 for n in ('dwarf', 'kobold'):
     p = f'{A}/animations/entity/{n}.animation.json'; an = json.load(open(p))
     for k, v in an['animations'].items():
-        if not k.endswith(('.idle', '.walk')): v['loop'] = False
+        if not k.endswith(('.idle', '.walk', '.sit', '.dance')): v['loop'] = False
     write(p, an)
 
 # ---- gear block: one model per size ----
@@ -182,6 +182,19 @@ for lang, names in TRITON_NAMES.items():
         t[f'item.{NS}.triton_{who}_spawn_egg'] = ('Яйцо призыва: ' if lang == 'ru_ru' else 'Spawn Egg: ') + name
     write(p, t)
 
+# ---- clockwork dog, lines, tunes ----
+g = {'__name__': 'gen'}; exec(compile(src.replace("export(dwarf(),dwarf_anims()); export(kobold(),kobold_anims())\n", "export(mech_dog(),mech_dog_anims())\n"), 'gen', 'exec'), g)
+write(f'{A}/models/item/mech_dog_spawn_egg.json', {"parent": "minecraft:item/template_spawn_egg"})
+write(f'{D}/loot_tables/entities/mech_dog.json', {"type": "minecraft:entity", "pools": [drop("minecraft:iron_ingot", 0, 2)]})
+import speech, music
+for lang, table in (('ru_ru', speech.RU), ('en_us', speech.EN)):
+    p = f'{A}/lang/{lang}.json'; t = json.load(open(p)); t.update(speech.EXTRA[lang])
+    for group, lines in table.items():
+        for i, line in enumerate(lines): t[f'speech.{NS}.{group}.{i}'] = line
+    write(p, t)
+music.build(f'{A}/sounds')
+write(f'{A}/sounds.json', {f'music.{n}': {"sounds": [{"name": f"{NS}:{n}", "stream": True}]} for n in ('tavern', 'reef')})
+
 # ---- structures and world generation ----
 import structures as st
 st.OUT = TMP
@@ -202,6 +215,18 @@ def mech(s):
         s.v[pos] = (f'{NS}:{kind}', {'facing': 'north' if g['axis'] == 'z' else 'west', 'size': str(g['r'])})
     s.gears = []
 
+def mob_entry(who, x, y, z):
+    nbt = {'PersistenceRequired': 1}
+    if who.endswith('_child'):
+        who = who[:-6]; nbt['Age'] = -1000000000
+    if who == 'pet_fish':
+        who = 'minecraft:tropical_fish'; nbt['Tags'] = ['kd_pet']
+    if who == 'minecraft:tropical_fish':
+        nbt['Variant'] = (65536, 117506305, 67108865, 918529, 16778497)[(x + z) % 5]
+    if who == 'dwarf_drill': nbt['FromVillage'] = 1
+    nbt['id'] = who if ':' in who else f'{NS}:{who}'
+    return {'pos': [x + .5, float(y), z + .5], 'blockPos': [x, y, z], 'nbt': nbt}
+
 def save(s, path, mobs=()):
     inside = getattr(s, 'inside', set())
     cells = list(s.v) + list(inside)
@@ -217,7 +242,7 @@ def save(s, path, mobs=()):
     blocks = [{'pos': list(p), 'state': state(*v)} for p, v in s.v.items()]
     if inside: blocks += [{'pos': list(p), 'state': state('air', {})} for p in inside if p not in s.v]
     elif not getattr(s, 'no_air', False): blocks += [{'pos': [x, y, z], 'state': state('air', {})} for x in range(size[0]) for y in range(size[1]) for z in range(size[2]) if (x, y, z) not in s.v]
-    ents = [{'pos': [x + .5, float(y), z + .5], 'blockPos': [x, y, z], 'nbt': {'id': who if ':' in who else f'{NS}:{who}', 'PersistenceRequired': 1, **({'Variant': (65536, 117506305, 67108865, 918529, 16778497)[(x + z) % 5]} if who == 'minecraft:tropical_fish' else {}), **({'FromVillage': 1} if who == 'dwarf_drill' else {})}} for who, x, y, z in mobs]
+    ents = [mob_entry(*m) for m in mobs]
     t, d = st.T({'DataVersion': 3465, 'size': size, 'palette': pal, 'blocks': blocks, 'entities': ents})
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'wb') as f: f.write(gzip.compress(bytes([10, 0, 0]) + d, mtime=0))
@@ -286,6 +311,8 @@ for kind in ('iron', 'diamond', 'emerald'):
     s = V['build'](kind, True); mech(s)
     s = add_tunnels(s)
     mobs = stand(s, 'dwarf', [(x + TUNNEL, z + TUNNEL) for x, z in dwarves], V['DEPTH'] + 1)
+    mobs += stand(s, 'dwarf_child', [(x + TUNNEL, z + TUNNEL) for x, z in ((22, 9), (31, 16), (14, 22))], V['DEPTH'] + 1)
+    mobs += stand(s, 'mech_dog', [(TUNNEL + 24, TUNNEL + 12), (TUNNEL + 13, TUNNEL + 23)], V['DEPTH'] + 1)
     # a drill waits in a side tunnel; it removes itself if no kobolds live nearby
     mobs += [('dwarf_drill', 6, V['DEPTH'] + 1, TUNNEL + 8), ('dwarf_drill', TUNNEL * 2 + V['W'] - 6, V['DEPTH'] + 1, TUNNEL + 8)]
     village(f'dwarf_village_{kind}', s, mobs)

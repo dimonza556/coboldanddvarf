@@ -27,7 +27,33 @@ import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 /** Hostile cave dweller, at war with the dwarves. */
-public class KoboldEntity extends HostileEntity implements GeoEntity, Fighter {
+public class KoboldEntity extends HostileEntity implements GeoEntity, Fighter, Speaker {
+    private static final net.minecraft.entity.data.TrackedData<String> SPEECH = net.minecraft.entity.data.DataTracker.registerData(
+            KoboldEntity.class, net.minecraft.entity.data.TrackedDataHandlerRegistry.STRING);
+    private int speechTicks, tauntCooldown;
+
+    @Override
+    protected void initDataTracker() {
+        super.initDataTracker();
+        dataTracker.startTracking(SPEECH, "");
+    }
+
+    @Override
+    public String speech() {
+        return dataTracker.get(SPEECH);
+    }
+
+    private void taunt() {
+        if (speechTicks > 0 && --speechTicks == 0) dataTracker.set(SPEECH, "");
+        if (tauntCooldown > 0) {
+            tauntCooldown--;
+        } else if (age % 20 == 0 && getWorld().getClosestPlayer(this, 10) != null) {
+            tauntCooldown = 300 + random.nextInt(500);
+            dataTracker.set(SPEECH, "speech.kobolds_dwarves.kobold.taunt." + random.nextInt(4));
+            speechTicks = 60;
+        }
+    }
+
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.kobold.idle");
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("animation.kobold.walk");
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -61,6 +87,7 @@ public class KoboldEntity extends HostileEntity implements GeoEntity, Fighter {
     @Override
     protected void mobTick() {
         super.mobTick();
+        taunt();
         boolean hasTarget = getTarget() != null;
         if (hasTarget && !hadTarget) {
             playAction("hiss");

@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "com.dimonza.kobolds.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": ["ExplosionMixin"],
+  "injectors": {"defaultRequire": 1}
+}

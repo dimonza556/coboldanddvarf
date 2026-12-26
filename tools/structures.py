@@ -254,10 +254,43 @@ def cave(W,D,kind):
             s.v[(x,y,z)]=(n.choice(['gold_ore','copper_ore','iron_ore'] if kind=='dwarf' else ['amethyst_block','crying_obsidian','amethyst_block']),{})
     return s
 
+def dwarf_tavern():
+    """an open hall with a bell, long tables, barrels and a feast"""
+    s=S()
+    for x in range(13):
+        for z in range(11): s.set(x,0,z,'spruce_planks' if (x+z)%2 else 'stripped_spruce_wood')
+    for x in (0,6,12):
+        for z in (0,10):
+            for y in range(1,6): s.set(x,y,z,'dark_oak_log',axis='y')
+    for x in range(13):
+        for z in (0,10): s.set(x,6,z,'stripped_dark_oak_log',axis='x')
+        for z in range(1,10): s.set(x,6 if z in (1,9) else 7,z,'spruce_slab' if z in (1,9) else 'dark_oak_slab',type='bottom')
+    for x in (3,9):
+        for z in (3,7):
+            s.set(x,6,z,'chain',axis='y'); lantern(s,x,5,z,hanging=True)
+    s.set(6,1,5,'bell',attachment='floor',facing='north')
+    for z in (2,8):
+        for x in range(3,10):
+            if x==6: continue
+            s.set(x,1,z,'spruce_fence'); s.set(x,2,z,'spruce_pressure_plate')
+        s.set(6,1,z,'barrel',facing='up'); s.set(6,2,z,'cake')
+    for z,f in ((3,'south'),(7,'north')):
+        for x in (3,5,7,9): s.set(x,1,z,'spruce_stairs',facing=f,half='bottom')
+    for z in range(3,8):
+        s.set(0,1,z,'barrel',facing='east')
+        if z%2: s.set(0,2,z,'barrel',facing='east')
+    s.set(12,1,3,'jukebox'); s.set(12,1,4,'note_block'); s.set(12,1,6,'smoker',facing='west'); s.set(12,1,7,'cauldron')
+    return s
+
 def village(kind):
     W,D=52,40; s=cave(W,D,kind)
     if kind=='dwarf':
         s.put(dwarf_forge(),18,0,21); s.put(dwarf_house(),6,0,12); s.put(dwarf_house(),35,0,9); s.put(dwarf_tower(),37,0,24); 
+        for x in range(4,17):
+            for y in range(1,9):
+                for z in range(24,35): s.air(x,y,z)
+        s.put(dwarf_tavern(),4,0,24)
+
         for x in range(8,45):
             for z in range(6,11): s.set(x,0,z,mix(('stone_bricks',5),('polished_andesite',2))())
         s.fill(24,0,10,28,0,20,STONE)

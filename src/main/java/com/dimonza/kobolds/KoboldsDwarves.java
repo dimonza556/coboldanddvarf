@@ -86,6 +86,19 @@ public class KoboldsDwarves implements ModInitializer {
         }
     }
 
+    public static final EntityType<com.dimonza.kobolds.entity.MechDogEntity> MECH_DOG = Registry.register(Registries.ENTITY_TYPE, id("mech_dog"),
+            FabricEntityTypeBuilder.<com.dimonza.kobolds.entity.MechDogEntity>create(SpawnGroup.CREATURE, com.dimonza.kobolds.entity.MechDogEntity::new)
+                    .dimensions(EntityDimensions.fixed(0.7f, 0.8f)).build());
+    public static final Item MECH_DOG_EGG = Registry.register(Registries.ITEM, id("mech_dog_spawn_egg"),
+            new SpawnEggItem(MECH_DOG, 0xc4963a, 0x47586a, new FabricItemSettings()));
+
+    public static final net.minecraft.sound.SoundEvent TAVERN_TUNE = sound("music.tavern");
+    public static final net.minecraft.sound.SoundEvent REEF_TUNE = sound("music.reef");
+
+    private static net.minecraft.sound.SoundEvent sound(String name) {
+        return Registry.register(Registries.SOUND_EVENT, id(name), net.minecraft.sound.SoundEvent.of(id(name)));
+    }
+
     private static Block gear(String name) {
         Block block = Registry.register(Registries.BLOCK, id(name),
                 new GearBlock(AbstractBlock.Settings.copy(Blocks.COPPER_BLOCK).nonOpaque().noCollision()));
@@ -99,6 +112,8 @@ public class KoboldsDwarves implements ModInitializer {
         FabricDefaultAttributeRegistry.register(KOBOLD, KoboldEntity.createKoboldAttributes());
         FabricDefaultAttributeRegistry.register(DRILL, DrillEntity.createDrillAttributes());
         registerTritons();
+        FabricDefaultAttributeRegistry.register(MECH_DOG, com.dimonza.kobolds.entity.MechDogEntity.createDogAttributes());
+        com.dimonza.kobolds.village.VillageLife.register();
         com.dimonza.kobolds.world.ModStructures.register();
         Registry.register(Registries.ITEM_GROUP, id("main"), FabricItemGroup.builder()
                 .icon(() -> new ItemStack(COPPER_GEAR))
@@ -109,6 +124,7 @@ public class KoboldsDwarves implements ModInitializer {
                     entries.add(DRILL_ITEM);
                     entries.add(BLUNDERBUSS);
                     TRITON_EGGS.forEach(entries::add);
+                    entries.add(MECH_DOG_EGG);
                     entries.add(COPPER_GEAR);
                     entries.add(IRON_GEAR);
                     entries.add(OXIDIZED_GEAR);

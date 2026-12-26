@@ -34,7 +34,20 @@ public final class ScreenshotTest {
                     "summon kobolds_dwarves:triton_hunter -1 171 0 {NoAI:1b,Rotation:[180f,0f]}",
                     "summon kobolds_dwarves:triton_angler -3 171 0 {NoAI:1b,Rotation:[180f,0f]}",
                     "tp @a 0 170.6 -4.6 0 8"},
-            {"village_iron", "effect clear @a", "tp @a 642 -26 19 0 22"},
+            {"children_and_dog",
+                    "fill -10 190 -10 10 190 10 minecraft:polished_andesite",
+                    "fill -8 191 4 8 195 4 minecraft:spruce_planks",
+                    "summon kobolds_dwarves:dwarf 2 191 0 {NoAI:1b,Rotation:[180f,0f]}",
+                    "summon kobolds_dwarves:dwarf 0.6 191 0 {NoAI:1b,Age:-1000000,Rotation:[180f,0f]}",
+                    "summon kobolds_dwarves:mech_dog -0.7 191 -0.5 {NoAI:1b,Rotation:[150f,0f]}",
+                    "summon kobolds_dwarves:triton_shaman -2 191 0 {NoAI:1b,Age:-1000000,Rotation:[180f,0f]}",
+                    "tp @a 0 190.4 -3.6 0 10"},
+            {"companion", "gamemode creative @a",
+                    "fill -5 210 -10 45 210 10 minecraft:polished_andesite",
+                    "tp @a 0 211 -4 0 10",
+                    "#companion"},
+            {"village_iron", "effect clear @a", "gamemode spectator @a", "time set 13000", "tp @a 642 -26 19 0 22"},
+            {"tavern", "time set 13000", "tp @a 626 -31 37 0 16"},
             {"village_diamond", "tp @a 742 -26 19 0 22"},
             {"village_emerald", "tp @a 842 -26 19 0 22"},
             {"village_kobold", "tp @a 933 -28 8 0 12"},
@@ -70,9 +83,26 @@ public final class ScreenshotTest {
                 run(server, "difficulty easy");
                 for (int i = 1; i < SHOTS[shot].length; i++) {
                     String command = SHOTS[shot][i];
+                    if (command.equals("#companion")) {
+                        makeCompanion(server);
+                        continue;
+                    }
                     if (command.startsWith("@") && !command.startsWith("@a")) command = read(command.substring(1));
                     run(server, command);
                 }
+            });
+        }
+        if (SHOTS[shot][0].equals("companion")) {
+            if (step == 60) ScreenshotRecorder.saveScreenshot(client.runDirectory, "companion_start.png", client.getFramebuffer(), text -> {
+            });
+            // walk far away, the friend has to come along
+            if (step == 100) server.execute(() -> run(server, "tp @a 38 211 -4 0 10"));
+            if (step == 240) server.execute(() -> {
+                run(server, "execute as @a at @s run tp @s ~ ~ ~ facing entity @e[type=kobolds_dwarves:dwarf,limit=1,sort=nearest] eyes");
+                var player = server.getPlayerManager().getPlayerList().get(0);
+                var friends = player.getWorld().getEntitiesByClass(com.dimonza.kobolds.entity.DwarfEntity.class,
+                        player.getBoundingBox().expand(8), d -> d.companionOf() != null);
+                LoggerFactory.getLogger("KD-SHOT").info("companion beside the player: {}", friends.size());
             });
         }
         if (step == PER_SHOT - 5) {
@@ -87,6 +117,17 @@ public final class ScreenshotTest {
         } catch (java.io.IOException e) {
             return "say missing " + file;
         }
+    }
+
+    private static void makeCompanion(MinecraftServer server) {
+        var player = server.getPlayerManager().getPlayerList().get(0);
+        var dwarf = com.dimonza.kobolds.KoboldsDwarves.DWARF.create(player.getServerWorld());
+        dwarf.refreshPositionAndAngles(0.5, 211, 0.5, 180, 0);
+        player.getServerWorld().spawnEntity(dwarf);
+        dwarf.befriend(player, 60);
+        player.setSneaking(true);
+        dwarf.interactMob(player, net.minecraft.util.Hand.MAIN_HAND);
+        player.setSneaking(false);
     }
 
     private static void run(MinecraftServer server, String command) {

@@ -1,0 +1,18 @@
+{
+ "music.tavern": {
+  "sounds": [
+   {
+    "name": "kobolds_dwarves:tavern",
+    "stream": true
+   }
+  ]
+ },
+ "music.reef": {
+  "sounds": [
+   {
+    "name": "kobolds_dwarves:reef",
+    "stream": true
+   }
+  ]
+ }
+}

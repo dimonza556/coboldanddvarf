@@ -316,6 +316,8 @@ def grotto():
             air.discard((x, y, z)); s.set(x, y, z, 'sea_lantern' if len(lamps) % 2 else 'glowstone'); lamps.append((x, y, z))
     mobs = [('triton_hunter', 15, F + 1, 66), ('triton_hunter', 36, F + 6, 66), ('triton_guard', 28, F + 1, 50), ('triton_guard', 28, F + 1, 72),
             ('triton_shaman', 28, F + 1, 83), ('triton_angler', 40, F + 1, 74), ('triton_shaman', 15, F + 1, 76), ('triton_hunter', 22, F + 4, 92)]
+    mobs += [('triton_hunter_child', 24, F + 1, 68), ('triton_shaman_child', 32, F + 1, 68), ('triton_guard_child', 28, F + 1, 64)]
+    mobs += [('pet_fish', x, F + 3, z) for x, z in ((24, 74), (33, 76), (26, 60), (38, 64), (18, 72))]
     mobs += [('minecraft:' + f, rnd.randint(12, 44), F + rnd.randint(7, 14), rnd.randint(56, 92)) for f in ('cod',) * 8 + ('salmon',) * 5 + ('tropical_fish',) * 5]
     s.mobs = swim_spots(s, water, rnd, mobs)
     water.difference_update(s.v)

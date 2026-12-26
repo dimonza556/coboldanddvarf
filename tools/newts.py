@@ -242,6 +242,16 @@ def anims(m, who):
         head=R(K((0, (0, 0, 0)), (.45, (-4, 18, 0)), (.68, (14, -16, 0)), (L, (0, 0, 0)))),
         jaw=R(K((0, (0, 0, 0)), (.45, (0, 0, 0)), (.68, (-30, 0, 0)), (.95, (-8, 0, 0)), (L, (0, 0, 0)))),
         root=P(K((0, (0, 0, 0)), (.45, (0, 0, 1.5)), (.68, (0, 0, -4)), (.9, (0, 0, -4)), (L, (0, 0, 0)))), **T(L, 12, 22))
+    a['sit'] = A(2.4, True,
+        root=P(K((0, (0, -4.5, 0)), (2.4, (0, -4.5, 0)))),
+        leg_r=R(K((0, (-52, 0, 0)), (2.4, (-52, 0, 0)))), leg_l=R(K((0, (-52, 0, 0)), (2.4, (-52, 0, 0)))),
+        shin_r=R(K((0, (62, 0, 0)), (2.4, (62, 0, 0)))), shin_l=R(K((0, (62, 0, 0)), (2.4, (62, 0, 0)))),
+        head=R(keys(2.4, 12, lambda p: (5 * sin(TAU * p), 6 * sin(TAU * p), 0))), jaw=R(wave(2.4, 12, 0, -3)), **T(2.4, 12, 9))
+    a['dance'] = A(1.2, True,
+        root=P(keys(1.2, 12, lambda p: (1.2 * sin(TAU * p), 1.8 * abs(sin(TAU * p)), 0))),
+        body=R(keys(1.2, 12, lambda p: (0, 16 * sin(TAU * p), 7 * sin(TAU * p)))), head=R(keys(1.2, 12, lambda p: (6 * sin(2 * TAU * p), 0, -10 * sin(TAU * p)))),
+        arm_r=R(keys(1.2, 12, lambda p: (-20, 0, 95 + 28 * sin(TAU * p)))), arm_l=R(keys(1.2, 12, lambda p: (-20, 0, -95 + 28 * sin(TAU * p)))),
+        leg_r=R(keys(1.2, 12, lambda p: (-24 * max(0, sin(TAU * p)), 0, 0))), leg_l=R(keys(1.2, 12, lambda p: (-24 * max(0, -sin(TAU * p)), 0, 0))), **T(1.2, 12, 26, 1, 6))
     return a
 
 LABEL = dict(idle='Покой', walk='Ходьба', swim='Плавание', attack='Атака')
