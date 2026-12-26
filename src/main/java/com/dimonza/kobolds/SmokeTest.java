@@ -121,7 +121,7 @@ public final class SmokeTest {
 
     private static void tick(MinecraftServer server) {
         if (ticks < 0) return;
-        if (++ticks == 280) {
+        if (++ticks == 60) {
             // a creeper-sized blast in the dwarf tavern: someone has to remember what stood there
             server.getOverworld().createExplosion(null, 623.5, -33, 42.5, 2.5f, net.minecraft.world.World.ExplosionSourceType.TNT);
         }

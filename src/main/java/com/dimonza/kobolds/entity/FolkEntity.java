@@ -464,7 +464,7 @@ public abstract class FolkEntity extends MerchantEntity implements GeoEntity, Sp
     }
 
     private void repair() {
-        if (repairs.isEmpty() || age % 20 != 0 || isBaby() || getWorld().getClosestPlayer(this, 64) == null) return;
+        if (repairs.isEmpty() || age % 20 != 0 || isBaby()) return;
         long[] next = repairs.peek();
         BlockPos pos = BlockPos.fromLong(next[0]);
         if (!getWorld().isChunkLoaded(pos.getX() >> 4, pos.getZ() >> 4)) return;
