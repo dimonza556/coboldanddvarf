@@ -24,6 +24,14 @@ jobs:
           set -o pipefail; KD_SMOKE=1 timeout 900 gradle runServer --no-daemon 2>&1 | tee server.log
           grep -q "SMOKE DONE" server.log
           ! grep -E "FAIL missing template|Couldn't (load|parse)|Failed to load (structure|loot|recipe)|Parsing error loading|Unknown registry key|Block-attached entity" server.log
+      - name: Screenshots from the game client
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri >/dev/null
+          mkdir -p run/saves && cp -r run/world run/saves/smoke
+          printf 'onboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:8\ntutorialStep:none\nsoundCategory_master:0.0\n' > run/options.txt
+          KD_SHOT=1 timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" gradle runClient --no-daemon > client.log 2>&1 || true
+          grep -q "SHOTS DONE" client.log
       - uses: actions/upload-artifact@v4
         with: { name: mod, path: build/libs/*.jar }
       - name: Publish release
@@ -35,7 +43,7 @@ jobs:
       - name: Save logs
         if: always()
         run: |
-          mkdir -p /tmp/ci && cp build.log server.log /tmp/ci/ 2>/dev/null || true
+          mkdir -p /tmp/ci && cp build.log server.log client.log run/screenshots/*.png /tmp/ci/ 2>/dev/null || true
           cd /tmp/ci && git init -q && git checkout -qb ci-logs && git add -A
           git -c user.name=ci -c user.email=ci@localhost commit -qm "logs ${{ github.sha }} ${{ job.status }}" || exit 0
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-logs

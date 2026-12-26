@@ -24,3 +24,8 @@ processResources {
 
 tasks.withType(JavaCompile).configureEach { options.release = 17 }
 java { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+
+// CI screenshot run: open the test world straight away
+if (System.getenv('KD_SHOT')) {
+    loom.runs.client.programArgs '--quickPlaySingleplayer', 'smoke'
+}

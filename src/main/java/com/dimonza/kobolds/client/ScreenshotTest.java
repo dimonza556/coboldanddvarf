@@ -1,0 +1,65 @@
+package com.dimonza.kobolds.client;
+
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.util.ScreenshotRecorder;
+import net.minecraft.server.MinecraftServer;
+import org.slf4j.LoggerFactory;
+
+/** Runs only in CI (KD_SHOT=1): looks around the world made by the server test and takes screenshots. */
+public final class ScreenshotTest {
+    private static final int PER_SHOT = 300;
+    private static int ticks;
+
+    /** name, then the commands that set the shot up. Villages were placed by SmokeTest at y=-40. */
+    private static final String[][] SHOTS = {
+            {"closeup",
+                    "fill -10 150 -10 10 150 10 minecraft:polished_andesite",
+                    "fill -8 151 4 8 156 4 minecraft:deepslate_bricks",
+                    "setblock -5 153 3 kobolds_dwarves:copper_gear[size=1,facing=north]",
+                    "setblock 5 153 3 kobolds_dwarves:iron_gear[size=2,facing=north]",
+                    "summon kobolds_dwarves:dwarf -1.3 151 0 {NoAI:1b,Rotation:[180f,0f]}",
+                    "summon kobolds_dwarves:kobold 1.3 151 0 {NoAI:1b,Rotation:[180f,0f]}",
+                    "tp @a 0 151.2 -4.5 0 5"},
+            {"village_iron", "tp @a 506 -26 3 0 22"},
+            {"village_diamond", "tp @a 586 -26 3 0 22"},
+            {"village_emerald", "tp @a 666 -26 3 0 22"},
+            {"village_kobold", "tp @a 746 -26 3 0 22"},
+    };
+
+    public static void register() {
+        if (!"1".equals(System.getenv("KD_SHOT"))) return;
+        ClientTickEvents.END_CLIENT_TICK.register(ScreenshotTest::tick);
+    }
+
+    private static void tick(MinecraftClient client) {
+        MinecraftServer server = client.getServer();
+        if (server == null || client.player == null || client.world == null) return;
+        client.options.hudHidden = true;
+        int shot = ticks / PER_SHOT;
+        int step = ticks % PER_SHOT;
+        ticks++;
+        if (shot >= SHOTS.length) {
+            LoggerFactory.getLogger("KD-SHOT").info("SHOTS DONE");
+            client.scheduleStop();
+            return;
+        }
+        if (step == 20) {
+            server.execute(() -> {
+                run(server, "gamemode spectator @a");
+                run(server, "time set noon");
+                run(server, "gamerule doDaylightCycle false");
+                run(server, "difficulty easy");
+                for (int i = 1; i < SHOTS[shot].length; i++) run(server, SHOTS[shot][i]);
+            });
+        }
+        if (step == PER_SHOT - 5) {
+            ScreenshotRecorder.saveScreenshot(client.runDirectory, SHOTS[shot][0] + ".png", client.getFramebuffer(), text -> {
+            });
+        }
+    }
+
+    private static void run(MinecraftServer server, String command) {
+        server.getCommandManager().executeWithPrefix(server.getCommandSource(), command);
+    }
+}

@@ -9,6 +9,7 @@ import net.minecraft.client.render.entity.FlyingItemEntityRenderer;
 public class KoboldsDwarvesClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        ScreenshotTest.register();
         EntityRendererRegistry.register(KoboldsDwarves.DWARF, context -> new MobRenderer<>(context, "dwarf", 0.85f));
         EntityRendererRegistry.register(KoboldsDwarves.KOBOLD, context -> new MobRenderer<>(context, "kobold", 0.9f));
         EntityRendererRegistry.register(KoboldsDwarves.SHOT, FlyingItemEntityRenderer::new);
