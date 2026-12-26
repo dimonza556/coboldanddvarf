@@ -118,7 +118,8 @@ def drill_assets():
             img.putpixel((x, y), tuple(min(255, int(v * k)) for v in c) + (255,))
     os.makedirs(f'{A}/textures/entity', exist_ok=True)
     img.save(f'{A}/textures/entity/dwarf_drill.png')
-    Image.new('RGBA', (128, 128)).save(f'{A}/textures/entity/dwarf_drill_glowmask.png')
+    glow = Image.new('RGBA', (128, 128)); glow.putpixel((2, 50), (255, 214, 120, 255))   # GeckoLib crashes on an empty mask
+    glow.save(f'{A}/textures/entity/dwarf_drill_glowmask.png')
     icon = Image.new('RGBA', (16, 16))
     for x in range(1, 10):
         h = (x + 1) // 2

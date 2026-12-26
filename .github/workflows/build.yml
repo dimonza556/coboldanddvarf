@@ -25,7 +25,6 @@ jobs:
           grep -q "SMOKE DONE" server.log
           ! grep -E "FAIL missing template|Couldn't (load|parse)|Failed to load (structure|loot|recipe)|Parsing error loading|Unknown registry key|Block-attached entity" server.log
       - name: Screenshots from the game client
-        continue-on-error: true
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri >/dev/null
           mkdir -p run/saves && cp -r run/world run/saves/smoke
