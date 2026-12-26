@@ -19,7 +19,7 @@ import java.util.Optional;
 public final class SmokeTest {
     private static final Logger LOG = LoggerFactory.getLogger("KD-SMOKE");
     private static final String[] STRUCTURES = {"dwarf_house", "dwarf_forge", "dwarf_tower", "kobold_den", "kobold_shrine", "kobold_tower",
-            "dwarf_village_iron", "dwarf_village_diamond", "dwarf_village_emerald", "kobold_village"};
+            "dwarf_village_iron", "dwarf_village_diamond", "dwarf_village_emerald", "kobold_village", "triton_village"};
     private static int ticks = -1;
 
     public static void register() {
@@ -45,7 +45,7 @@ public final class SmokeTest {
             LOG.info("OK placed {} {}", name, template.get().getSize());
             x += 100;
         }
-        for (String name : new String[]{"dwarf_village_iron", "dwarf_village_diamond", "dwarf_village_emerald", "kobold_village"}) {
+        for (String name : new String[]{"dwarf_village_iron", "dwarf_village_diamond", "dwarf_village_emerald", "kobold_village", "triton_village"}) {
             server.getCommandManager().executeWithPrefix(server.getCommandSource(), "locate structure kobolds_dwarves:" + name);
         }
         ticks = 0;
@@ -55,10 +55,12 @@ public final class SmokeTest {
         if (ticks < 0 || ++ticks < 300) return;
         ticks = -1;
         ServerWorld world = server.getOverworld();
-        Box all = new Box(-50, -64, -50, 1100, 40, 100);
+        Box all = new Box(-50, -64, -50, 1200, 40, 100);
         LOG.info("OK alive dwarves={} kobolds={}",
                 world.getEntitiesByClass(DwarfEntity.class, all, e -> true).size(),
                 world.getEntitiesByClass(KoboldEntity.class, all, e -> true).size());
+        LOG.info("OK alive tritons={}",
+                world.getEntitiesByClass(com.dimonza.kobolds.entity.TritonEntity.class, all, e -> true).size());
         LOG.info("SMOKE DONE");
         server.stop(false);
     }

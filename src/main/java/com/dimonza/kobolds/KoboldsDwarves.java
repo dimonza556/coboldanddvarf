@@ -6,6 +6,7 @@ import com.dimonza.kobolds.entity.DrillEntity;
 import com.dimonza.kobolds.entity.DwarfEntity;
 import com.dimonza.kobolds.entity.KoboldEntity;
 import com.dimonza.kobolds.entity.ShotEntity;
+import com.dimonza.kobolds.entity.TritonEntity;
 import com.dimonza.kobolds.item.BlunderbussItem;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
@@ -68,6 +69,23 @@ public class KoboldsDwarves implements ModInitializer {
     public static final Item BLUNDERBUSS = Registry.register(Registries.ITEM, id("dwarf_blunderbuss"),
             new BlunderbussItem(new FabricItemSettings().maxDamage(250)));
 
+    public static final java.util.Map<TritonEntity.Kind, EntityType<TritonEntity>> TRITONS = new java.util.EnumMap<>(TritonEntity.Kind.class);
+    public static final java.util.List<Item> TRITON_EGGS = new java.util.ArrayList<>();
+
+    private static void registerTritons() {
+        int[][] eggs = {{0x2f8f8a, 0xffd21f}, {0xe88fa6, 0xd8405f}, {0x2b2a30, 0xf08a24}, {0x2c2f5c, 0x8dfff0}};
+        for (TritonEntity.Kind kind : TritonEntity.Kind.values()) {
+            String name = "triton_" + kind.name().toLowerCase(java.util.Locale.ROOT);
+            EntityType<TritonEntity> type = Registry.register(Registries.ENTITY_TYPE, id(name),
+                    FabricEntityTypeBuilder.<TritonEntity>create(SpawnGroup.CREATURE, (t, world) -> new TritonEntity(t, world, kind))
+                            .dimensions(EntityDimensions.fixed(0.8f, 1.6f)).build());
+            TRITONS.put(kind, type);
+            FabricDefaultAttributeRegistry.register(type, TritonEntity.createTritonAttributes());
+            TRITON_EGGS.add(Registry.register(Registries.ITEM, id(name + "_spawn_egg"),
+                    new SpawnEggItem(type, eggs[kind.ordinal()][0], eggs[kind.ordinal()][1], new FabricItemSettings())));
+        }
+    }
+
     private static Block gear(String name) {
         Block block = Registry.register(Registries.BLOCK, id(name),
                 new GearBlock(AbstractBlock.Settings.copy(Blocks.COPPER_BLOCK).nonOpaque().noCollision()));
@@ -80,6 +98,7 @@ public class KoboldsDwarves implements ModInitializer {
         FabricDefaultAttributeRegistry.register(DWARF, DwarfEntity.createDwarfAttributes());
         FabricDefaultAttributeRegistry.register(KOBOLD, KoboldEntity.createKoboldAttributes());
         FabricDefaultAttributeRegistry.register(DRILL, DrillEntity.createDrillAttributes());
+        registerTritons();
         Registry.register(Registries.ITEM_GROUP, id("main"), FabricItemGroup.builder()
                 .icon(() -> new ItemStack(COPPER_GEAR))
                 .displayName(Text.translatable("itemGroup.kobolds_dwarves"))
@@ -88,6 +107,7 @@ public class KoboldsDwarves implements ModInitializer {
                     entries.add(KOBOLD_EGG);
                     entries.add(DRILL_ITEM);
                     entries.add(BLUNDERBUSS);
+                    TRITON_EGGS.forEach(entries::add);
                     entries.add(COPPER_GEAR);
                     entries.add(IRON_GEAR);
                     entries.add(OXIDIZED_GEAR);

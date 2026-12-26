@@ -13,5 +13,13 @@
  "item.kobolds_dwarves.dwarf_drill": "Дворфийский бур",
  "message.kobolds_dwarves.drill_target": "Кобольды там: X %s, Z %s",
  "message.kobolds_dwarves.drill_lava": "Впереди лава, бур остановлен",
- "item.kobolds_dwarves.dwarf_blunderbuss": "Дворфийский мушкетон"
+ "item.kobolds_dwarves.dwarf_blunderbuss": "Дворфийский мушкетон",
+ "entity.kobolds_dwarves.triton_guard": "Тритон-страж",
+ "item.kobolds_dwarves.triton_guard_spawn_egg": "Яйцо призыва: Тритон-страж",
+ "entity.kobolds_dwarves.triton_shaman": "Аксолотль-шаман",
+ "item.kobolds_dwarves.triton_shaman_spawn_egg": "Яйцо призыва: Аксолотль-шаман",
+ "entity.kobolds_dwarves.triton_hunter": "Тритон-охотник",
+ "item.kobolds_dwarves.triton_hunter_spawn_egg": "Яйцо призыва: Тритон-охотник",
+ "entity.kobolds_dwarves.triton_angler": "Удильщик",
+ "item.kobolds_dwarves.triton_angler_spawn_egg": "Яйцо призыва: Удильщик"
 }

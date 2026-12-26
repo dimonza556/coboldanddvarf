@@ -13,5 +13,13 @@
  "item.kobolds_dwarves.dwarf_drill": "Dwarven Drill",
  "message.kobolds_dwarves.drill_target": "Kobolds are at X %s, Z %s",
  "message.kobolds_dwarves.drill_lava": "Lava ahead, drill stopped",
- "item.kobolds_dwarves.dwarf_blunderbuss": "Dwarven Blunderbuss"
+ "item.kobolds_dwarves.dwarf_blunderbuss": "Dwarven Blunderbuss",
+ "entity.kobolds_dwarves.triton_guard": "Triton Guard",
+ "item.kobolds_dwarves.triton_guard_spawn_egg": "Spawn Egg: Triton Guard",
+ "entity.kobolds_dwarves.triton_shaman": "Axolotl Shaman",
+ "item.kobolds_dwarves.triton_shaman_spawn_egg": "Spawn Egg: Axolotl Shaman",
+ "entity.kobolds_dwarves.triton_hunter": "Triton Hunter",
+ "item.kobolds_dwarves.triton_hunter_spawn_egg": "Spawn Egg: Triton Hunter",
+ "entity.kobolds_dwarves.triton_angler": "Angler",
+ "item.kobolds_dwarves.triton_angler_spawn_egg": "Spawn Egg: Angler"
 }

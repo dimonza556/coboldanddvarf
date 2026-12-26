@@ -162,6 +162,26 @@ gun_model()
 for lang, name in (('ru_ru', 'Дворфийский мушкетон'), ('en_us', 'Dwarven Blunderbuss')):
     p = f'{A}/lang/{lang}.json'; t = json.load(open(p)); t[f'item.{NS}.dwarf_blunderbuss'] = name; write(p, t)
 
+# ---- tritons ----
+import newts
+newts.OUT = A
+for who, make in (('guard', newts.guard), ('shaman', newts.shaman), ('hunter', newts.hunter), ('angler', newts.angler)):
+    m = make(); an = newts.anims(m, who); m.name = f'triton_{who}'
+    newts.export(m, an)
+    p = f'{A}/animations/entity/triton_{who}.animation.json'; js = json.load(open(p))
+    js['animations'][f'animation.triton_{who}.attack']['loop'] = False
+    write(p, js)
+    write(f'{A}/models/item/triton_{who}_spawn_egg.json', {"parent": "minecraft:item/template_spawn_egg"})
+    write(f'{D}/loot_tables/entities/triton_{who}.json', {"type": "minecraft:entity", "pools": [drop("minecraft:prismarine_shard", 0, 3), drop("minecraft:cod", 0, 2)]})
+TRITON_NAMES = dict(ru_ru=('Тритон-страж', 'Аксолотль-шаман', 'Тритон-охотник', 'Удильщик'),
+                    en_us=('Triton Guard', 'Axolotl Shaman', 'Triton Hunter', 'Angler'))
+for lang, names in TRITON_NAMES.items():
+    p = f'{A}/lang/{lang}.json'; t = json.load(open(p))
+    for who, name in zip(('guard', 'shaman', 'hunter', 'angler'), names):
+        t[f'entity.{NS}.triton_{who}'] = name
+        t[f'item.{NS}.triton_{who}_spawn_egg'] = ('Яйцо призыва: ' if lang == 'ru_ru' else 'Spawn Egg: ') + name
+    write(p, t)
+
 # ---- structures and world generation ----
 import structures as st
 st.OUT = TMP
@@ -272,8 +292,13 @@ for kind in ('iron', 'diamond', 'emerald'):
 caves = kobold_caves.build(); kobold_caves.check(caves)
 village('kobold_village', caves, caves.mobs)
 
+import triton_village
+lagoon = triton_village.build(); triton_village.check(lagoon)
+village('triton_village', lagoon, lagoon.mobs)
+
 def placement(salt):
     return {"type": "minecraft:random_spread", "spacing": 32, "separation": 10, "salt": salt}
 write(f'{D}/worldgen/structure_set/dwarf_villages.json', {"structures": [{"structure": f"{NS}:dwarf_village_{k}", "weight": w} for k, w in (('iron', 18), ('diamond', 1), ('emerald', 1))], "placement": placement(84127365)})
 write(f'{D}/worldgen/structure_set/kobold_villages.json', {"structures": [{"structure": f"{NS}:kobold_village", "weight": 1}], "placement": placement(51973021)})
+write(f'{D}/worldgen/structure_set/triton_villages.json', {"structures": [{"structure": f"{NS}:triton_village", "weight": 1}], "placement": placement(33017759)})
 shutil.rmtree(TMP)
