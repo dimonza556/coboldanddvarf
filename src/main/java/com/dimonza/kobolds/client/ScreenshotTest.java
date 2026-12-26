@@ -24,7 +24,7 @@ public final class ScreenshotTest {
                     "summon kobolds_dwarves:dwarf -1.3 151 0 {NoAI:1b,Rotation:[180f,0f]}",
                     "summon kobolds_dwarves:kobold 1.3 151 0 {NoAI:1b,Rotation:[180f,0f]}",
                     "summon kobolds_dwarves:dwarf_drill 3.8 151 0.5 {NoAI:1b,Rotation:[135f,0f]}",
-                    "summon minecraft:item_frame 0 153 3 {Facing:2b,Item:{id:\\"kobolds_dwarves:dwarf_blunderbuss\\",Count:1b}}",
+                    "summon minecraft:item_frame 0 153 3 {Facing:2b,Item:{id:\"kobolds_dwarves:dwarf_blunderbuss\",Count:1b}}",
                     "tp @a 0 151 -5 0 8"},
             {"village_iron", "effect clear @a", "tp @a 642 -26 19 0 22"},
             {"village_diamond", "tp @a 742 -26 19 0 22"},
