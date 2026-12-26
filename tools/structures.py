@@ -288,7 +288,7 @@ def T(v):
         return 10,out+b'\x00'
 def connect(s):
     """glass panes, bars, fences and walls need explicit side connections"""
-    soft=('air','lantern','chain','cluster','dripstone','carpet','trapdoor','campfire','skull','slab','stairs','door','plate','bed','lava')
+    soft=('air','lantern','chain','cluster','dripstone','carpet','trapdoor','campfire','skull','slab','stairs','door','plate','bed','lava','water','seagrass','kelp','pickle')
     for (x,y,z),(b,p) in list(s.v.items()):
         wall=b.endswith('_wall')
         if not (wall or b.endswith('_fence') or b.endswith('pane') or b=='iron_bars'): continue

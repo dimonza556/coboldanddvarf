@@ -99,6 +99,7 @@ public class KoboldsDwarves implements ModInitializer {
         FabricDefaultAttributeRegistry.register(KOBOLD, KoboldEntity.createKoboldAttributes());
         FabricDefaultAttributeRegistry.register(DRILL, DrillEntity.createDrillAttributes());
         registerTritons();
+        com.dimonza.kobolds.world.ModStructures.register();
         Registry.register(Registries.ITEM_GROUP, id("main"), FabricItemGroup.builder()
                 .icon(() -> new ItemStack(COPPER_GEAR))
                 .displayName(Text.translatable("itemGroup.kobolds_dwarves"))

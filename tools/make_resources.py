@@ -216,8 +216,8 @@ def save(s, path, mobs=()):
         return idx[k]
     blocks = [{'pos': list(p), 'state': state(*v)} for p, v in s.v.items()]
     if inside: blocks += [{'pos': list(p), 'state': state('air', {})} for p in inside if p not in s.v]
-    else: blocks += [{'pos': [x, y, z], 'state': state('air', {})} for x in range(size[0]) for y in range(size[1]) for z in range(size[2]) if (x, y, z) not in s.v]
-    ents = [{'pos': [x + .5, float(y), z + .5], 'blockPos': [x, y, z], 'nbt': {'id': f'{NS}:{who}', 'PersistenceRequired': 1, **({'FromVillage': 1} if who == 'dwarf_drill' else {})}} for who, x, y, z in mobs]
+    elif not getattr(s, 'no_air', False): blocks += [{'pos': [x, y, z], 'state': state('air', {})} for x in range(size[0]) for y in range(size[1]) for z in range(size[2]) if (x, y, z) not in s.v]
+    ents = [{'pos': [x + .5, float(y), z + .5], 'blockPos': [x, y, z], 'nbt': {'id': who if ':' in who else f'{NS}:{who}', 'PersistenceRequired': 1, **({'Variant': (65536, 117506305, 67108865, 918529, 16778497)[(x + z) % 5]} if who == 'minecraft:tropical_fish' else {}), **({'FromVillage': 1} if who == 'dwarf_drill' else {})}} for who, x, y, z in mobs]
     t, d = st.T({'DataVersion': 3465, 'size': size, 'palette': pal, 'blocks': blocks, 'entities': ents})
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'wb') as f: f.write(gzip.compress(bytes([10, 0, 0]) + d, mtime=0))
@@ -292,13 +292,25 @@ for kind in ('iron', 'diamond', 'emerald'):
 caves = kobold_caves.build(); kobold_caves.check(caves)
 village('kobold_village', caves, caves.mobs)
 
-import triton_village
-lagoon = triton_village.build(); triton_village.check(lagoon)
-village('triton_village', lagoon, lagoon.mobs)
+import triton_sea
+# type 1: ruins that stand on the sea floor (no air in the template, the sea stays around them)
+ruins = triton_sea.ruins()
+print('triton_ruins', save(ruins, f'{D}/structures/triton_ruins.nbt', ruins.mobs))
+write(f'{D}/worldgen/template_pool/triton_ruins.json', {"fallback": "minecraft:empty", "elements": [{"weight": 1, "element": {
+    "element_type": "minecraft:single_pool_element", "location": f"{NS}:triton_ruins", "processors": "minecraft:empty", "projection": "rigid"}}]})
+write(f'{D}/worldgen/structure/triton_ruins.json', {"type": "minecraft:jigsaw", "biomes": "#minecraft:is_ocean", "step": "surface_structures",
+    "spawn_overrides": {}, "terrain_adaptation": "none", "start_pool": f"{NS}:triton_ruins", "size": 1,
+    "start_height": {"absolute": -2}, "project_start_to_heightmap": "OCEAN_FLOOR_WG", "max_distance_from_center": 80, "use_expansion_hack": False})
+# type 2: the grotto behind a siphon; where it goes is decided in GrottoStructure.java
+grotto = triton_sea.grotto(); triton_sea.check(grotto)
+print('triton_grotto', save(grotto, f'{D}/structures/triton_grotto.nbt', grotto.mobs))
+write(f'{D}/worldgen/structure/triton_grotto.json', {"type": f"{NS}:grotto", "biomes": "#minecraft:is_overworld", "step": "underground_structures",
+    "spawn_overrides": {}, "terrain_adaptation": "none"})
 
 def placement(salt):
     return {"type": "minecraft:random_spread", "spacing": 32, "separation": 10, "salt": salt}
 write(f'{D}/worldgen/structure_set/dwarf_villages.json', {"structures": [{"structure": f"{NS}:dwarf_village_{k}", "weight": w} for k, w in (('iron', 18), ('diamond', 1), ('emerald', 1))], "placement": placement(84127365)})
 write(f'{D}/worldgen/structure_set/kobold_villages.json', {"structures": [{"structure": f"{NS}:kobold_village", "weight": 1}], "placement": placement(51973021)})
-write(f'{D}/worldgen/structure_set/triton_villages.json', {"structures": [{"structure": f"{NS}:triton_village", "weight": 1}], "placement": placement(33017759)})
+write(f'{D}/worldgen/structure_set/triton_ruins.json', {"structures": [{"structure": f"{NS}:triton_ruins", "weight": 1}], "placement": {**placement(33017759), "spacing": 24, "separation": 8}})
+write(f'{D}/worldgen/structure_set/triton_grottos.json', {"structures": [{"structure": f"{NS}:triton_grotto", "weight": 1}], "placement": {**placement(60221413), "spacing": 16, "separation": 6}})
 shutil.rmtree(TMP)

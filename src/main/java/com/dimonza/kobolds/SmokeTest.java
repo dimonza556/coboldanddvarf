@@ -13,13 +13,28 @@ import net.minecraft.util.math.Box;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.dimonza.kobolds.world.GrottoPiece;
+import com.mojang.datafixers.util.Pair;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.block.Blocks;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.entry.RegistryEntryList;
+import net.minecraft.structure.StructureStart;
+import net.minecraft.util.math.BlockBox;
+import net.minecraft.world.gen.structure.Structure;
+
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.Optional;
 
 /** Runs only in CI (KD_SMOKE=1): places every structure, lets the mobs live for a while and stops the server. */
 public final class SmokeTest {
     private static final Logger LOG = LoggerFactory.getLogger("KD-SMOKE");
     private static final String[] STRUCTURES = {"dwarf_house", "dwarf_forge", "dwarf_tower", "kobold_den", "kobold_shrine", "kobold_tower",
-            "dwarf_village_iron", "dwarf_village_diamond", "dwarf_village_emerald", "kobold_village", "triton_village"};
+            "dwarf_village_iron", "dwarf_village_diamond", "dwarf_village_emerald", "kobold_village", "triton_ruins", "triton_grotto"};
     private static int ticks = -1;
 
     public static void register() {
@@ -39,16 +54,68 @@ public final class SmokeTest {
             }
             BlockPos pos = new BlockPos(x, -40, 0);
             for (int cx = x >> 4; cx <= (x + 90) >> 4; cx++) {
-                for (int cz = 0; cz <= 3; cz++) world.setChunkForced(cx, cz, true);
+                for (int cz = 0; cz <= 6; cz++) world.setChunkForced(cx, cz, true);
+            }
+            if (name.equals("triton_ruins")) {          // the ruins expect to stand in the sea
+                for (BlockPos p : BlockPos.iterate(x - 1, -40, -1, x + 48, -22, 48)) {
+                    boolean wall = p.getX() < x || p.getX() > x + 47 || p.getZ() < 0 || p.getZ() > 47 || p.getY() < -38;
+                    world.setBlockState(p, (wall ? Blocks.SANDSTONE : Blocks.WATER).getDefaultState(), 2);
+                }
             }
             template.get().place(world, pos, pos, new StructurePlacementData(), world.getRandom(), 2);
             LOG.info("OK placed {} {}", name, template.get().getSize());
             x += 100;
         }
-        for (String name : new String[]{"dwarf_village_iron", "dwarf_village_diamond", "dwarf_village_emerald", "kobold_village", "triton_village"}) {
+        for (String name : new String[]{"dwarf_village_iron", "dwarf_village_diamond", "dwarf_village_emerald", "kobold_village"}) {
             server.getCommandManager().executeWithPrefix(server.getCommandSource(), "locate structure kobolds_dwarves:" + name);
         }
+        natural(world, "triton_ruins");
+        natural(world, "triton_grotto");
         ticks = 0;
+    }
+
+    /** generates a structure the way the world itself would, and tells the screenshot test where to look */
+    private static void natural(ServerWorld world, String name) {
+        Registry<Structure> registry = world.getRegistryManager().get(RegistryKeys.STRUCTURE);
+        RegistryEntry<Structure> entry = registry.entryOf(RegistryKey.of(RegistryKeys.STRUCTURE, KoboldsDwarves.id(name)));
+        Pair<BlockPos, RegistryEntry<Structure>> found = world.getChunkManager().getChunkGenerator()
+                .locateStructure(world, RegistryEntryList.of(entry), BlockPos.ORIGIN, 40, false);
+        if (found == null) {
+            LOG.error("FAIL not found in the world: {}", name);
+            return;
+        }
+        int cx = found.getFirst().getX() >> 4, cz = found.getFirst().getZ() >> 4;
+        for (int dx = -5; dx <= 5; dx++) {
+            for (int dz = -5; dz <= 5; dz++) {
+                world.getChunk(cx + dx, cz + dz);
+                world.setChunkForced(cx + dx, cz + dz, true);
+            }
+        }
+        StructureStart start = world.getChunk(cx, cz).getStructureStart(entry.value());
+        if (start == null || !start.hasChildren()) {
+            LOG.error("FAIL no structure start for {} at {}", name, found.getFirst());
+            return;
+        }
+        BlockBox box = start.getBoundingBox();
+        String view;
+        if (start.getChildren().get(0) instanceof GrottoPiece piece) {
+            BlockPos eye = piece.toWorld(new BlockPos(28, 14, 49));
+            float yaw = switch (piece.templateRotation()) {
+                case NONE -> 0;
+                case CLOCKWISE_90 -> 90;
+                case CLOCKWISE_180 -> 180;
+                case COUNTERCLOCKWISE_90 -> -90;
+            };
+            view = "tp @a " + eye.getX() + " " + eye.getY() + " " + eye.getZ() + " " + yaw + " 14";
+        } else {
+            view = "tp @a " + box.getCenter().getX() + " " + (box.getMinY() + 14) + " " + (box.getMinZ() - 4) + " 0 25";
+        }
+        LOG.info("OK natural {} box={} view={}", name, box, view);
+        try {
+            Files.writeString(FabricLoader.getInstance().getGameDir().resolve("kd_" + name + ".txt"), view);
+        } catch (IOException e) {
+            LOG.error("FAIL cannot write view", e);
+        }
     }
 
     private static void tick(MinecraftServer server) {
@@ -61,6 +128,8 @@ public final class SmokeTest {
                 world.getEntitiesByClass(KoboldEntity.class, all, e -> true).size());
         LOG.info("OK alive tritons={}",
                 world.getEntitiesByClass(com.dimonza.kobolds.entity.TritonEntity.class, all, e -> true).size());
+        LOG.info("OK triton structures: fish={}",
+                world.getEntitiesByClass(net.minecraft.entity.passive.FishEntity.class, all, e -> true).size());
         LOG.info("SMOKE DONE");
         server.stop(false);
     }

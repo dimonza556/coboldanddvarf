@@ -1,6 +1,12 @@
 package com.dimonza.kobolds.entity;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.entity.passive.FishEntity;
+import net.minecraft.entity.ai.goal.SwimAroundGoal;
+import net.minecraft.entity.ai.control.YawAdjustingLookControl;
+import net.minecraft.entity.ai.control.AquaticMoveControl;
+import net.minecraft.entity.MovementType;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -53,6 +59,13 @@ public class TritonEntity extends MerchantEntity implements GeoEntity {
         super(type, world);
         this.kind = kind;
         setPathfindingPenalty(PathNodeType.WATER, 0);
+        moveControl = new AquaticMoveControl(this, 85, 10, 0.3f, 1.0f, false);
+        lookControl = new YawAdjustingLookControl(this, 10);
+        // hunters and anglers catch fish, but always leave a few alive
+        if (kind == Kind.HUNTER || kind == Kind.ANGLER) {
+            targetSelector.add(3, new ActiveTargetGoal<>(this, FishEntity.class, 200, true, false,
+                    fish -> getWorld().getEntitiesByClass(FishEntity.class, getBoundingBox().expand(24), e -> true).size() > 6));
+        }
     }
 
     public static DefaultAttributeContainer.Builder createTritonAttributes() {
@@ -69,11 +82,33 @@ public class TritonEntity extends MerchantEntity implements GeoEntity {
         goalSelector.add(1, new StopFollowingCustomerGoal(this));
         goalSelector.add(1, new LookAtCustomerGoal(this));
         goalSelector.add(2, new MeleeAttackGoal(this, 1.2, false));
-        goalSelector.add(5, new WanderAroundGoal(this, 0.7, 80));
+        goalSelector.add(5, new SwimAroundGoal(this, 0.8, 40) {
+            @Override
+            public boolean canStart() {
+                return isTouchingWater() && super.canStart();
+            }
+        });
+        goalSelector.add(5, new WanderAroundGoal(this, 0.7, 80) {
+            @Override
+            public boolean canStart() {
+                return !isTouchingWater() && super.canStart();
+            }
+        });
         goalSelector.add(6, new LookAtEntityGoal(this, PlayerEntity.class, 8));
         goalSelector.add(7, new LookAroundGoal(this));
         targetSelector.add(1, new RevengeGoal(this).setGroupRevenge());
         targetSelector.add(2, new ActiveTargetGoal<>(this, DrownedEntity.class, true));
+    }
+
+    @Override
+    public void travel(Vec3d movementInput) {
+        if (canMoveVoluntarily() && isTouchingWater()) {
+            updateVelocity(getMovementSpeed(), movementInput);
+            move(MovementType.SELF, getVelocity());
+            setVelocity(getVelocity().multiply(0.9));
+        } else {
+            super.travel(movementInput);
+        }
     }
 
     @Override

@@ -5,7 +5,7 @@
    "weight": 1,
    "element": {
     "element_type": "minecraft:single_pool_element",
-    "location": "kobolds_dwarves:triton_village",
+    "location": "kobolds_dwarves:triton_ruins",
     "processors": "minecraft:empty",
     "projection": "rigid"
    }

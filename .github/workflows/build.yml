@@ -20,7 +20,7 @@ jobs:
       - name: Start a server with the mod
         run: |
           mkdir -p run && echo eula=true > run/eula.txt
-          printf 'online-mode=false\nlevel-seed=1\n' > run/server.properties
+          printf 'online-mode=false\nlevel-seed=1\nmax-tick-time=-1\n' > run/server.properties
           set -o pipefail; KD_SMOKE=1 timeout 900 gradle runServer --no-daemon 2>&1 | tee server.log
           grep -q "SMOKE DONE" server.log
           ! grep -E "FAIL missing template|Couldn't (load|parse)|Failed to load (structure|loot|recipe)|Parsing error loading|Unknown registry key|Block-attached entity" server.log
