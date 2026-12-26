@@ -49,7 +49,8 @@ public final class ScreenshotTest {
                     "tp @a 0 211 -4 0 10",
                     "#companion"},
             {"village_iron", "effect clear @a", "gamemode spectator @a", "time set 13000", "tp @a 642 -26 19 0 22"},
-            {"tavern", "time set 13000", "tp @a 623 -31 38 -12 18"},
+            {"tavern", "time set 13000", "#repairs", "tp @a 623 -31 38 -12 18"},
+            {"tavern_later", "time set 13000", "#repairs"},
             {"village_diamond", "tp @a 742 -26 19 0 22"},
             {"village_emerald", "tp @a 842 -26 19 0 22"},
             {"village_kobold", "tp @a 933 -28 8 0 12"},
@@ -85,6 +86,13 @@ public final class ScreenshotTest {
                 run(server, "difficulty easy");
                 for (int i = 1; i < SHOTS[shot].length; i++) {
                     String command = SHOTS[shot][i];
+                    if (command.equals("#repairs")) {
+                        int left = server.getOverworld().getEntitiesByClass(com.dimonza.kobolds.entity.FolkEntity.class,
+                                        new net.minecraft.util.math.Box(550, -64, -20, 700, 0, 90), e -> true)
+                                .stream().mapToInt(e -> e.pendingRepairs()).sum();
+                        LoggerFactory.getLogger("KD-SHOT").info("blocks still to repair in the tavern village: {}", left);
+                        continue;
+                    }
                     if (command.equals("#poses")) {
                         poses(server);
                         continue;

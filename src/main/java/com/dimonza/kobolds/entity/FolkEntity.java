@@ -464,13 +464,13 @@ public abstract class FolkEntity extends MerchantEntity implements GeoEntity, Sp
     }
 
     private void repair() {
-        if (repairs.isEmpty() || age % 30 != 0 || isBaby() || getWorld().getClosestPlayer(this, 64) == null) return;
+        if (repairs.isEmpty() || age % 20 != 0 || isBaby() || getWorld().getClosestPlayer(this, 64) == null) return;
         long[] next = repairs.peek();
         BlockPos pos = BlockPos.fromLong(next[0]);
         if (!getWorld().isChunkLoaded(pos.getX() >> 4, pos.getZ() >> 4)) return;
         if (squaredDistanceTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5) > 36) {
             getNavigation().startMovingTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.9);
-            if (++patience < 6) return;           // cannot get there: build it from here anyway
+            if (++patience < 3) return;           // cannot get there: build it from here anyway
         }
         patience = 0;
         repairs.poll();
