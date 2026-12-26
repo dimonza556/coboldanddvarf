@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.util.ScreenshotRecorder;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.world.ServerWorld;
 import org.slf4j.LoggerFactory;
 
 /** Runs only in CI (KD_SHOT=1): looks around the world made by the server test and takes screenshots. */
@@ -39,15 +40,16 @@ public final class ScreenshotTest {
                     "fill -8 191 4 8 195 4 minecraft:spruce_planks",
                     "summon kobolds_dwarves:dwarf 2 191 0 {NoAI:1b,Rotation:[180f,0f]}",
                     "summon kobolds_dwarves:dwarf 0.6 191 0 {NoAI:1b,Age:-1000000,Rotation:[180f,0f]}",
-                    "summon kobolds_dwarves:mech_dog -0.7 191 -0.5 {NoAI:1b,Rotation:[150f,0f]}",
-                    "summon kobolds_dwarves:triton_shaman -2 191 0 {NoAI:1b,Age:-1000000,Rotation:[180f,0f]}",
+                    "summon kobolds_dwarves:mech_dog -2.2 191 -0.5 {NoAI:1b,Rotation:[150f,0f]}",
+                    "summon kobolds_dwarves:triton_shaman -0.7 191 0 {NoAI:1b,Age:-1000000,Rotation:[180f,0f]}",
                     "tp @a 0 190.4 -3.6 0 10"},
+            {"sit_and_dance", "#poses", "tp @a 0 190.4 -3.6 0 10"},
             {"companion", "gamemode creative @a",
                     "fill -5 210 -10 45 210 10 minecraft:polished_andesite",
                     "tp @a 0 211 -4 0 10",
                     "#companion"},
             {"village_iron", "effect clear @a", "gamemode spectator @a", "time set 13000", "tp @a 642 -26 19 0 22"},
-            {"tavern", "time set 13000", "tp @a 626 -31 37 0 16"},
+            {"tavern", "time set 13000", "tp @a 623 -31 38 -12 18"},
             {"village_diamond", "tp @a 742 -26 19 0 22"},
             {"village_emerald", "tp @a 842 -26 19 0 22"},
             {"village_kobold", "tp @a 933 -28 8 0 12"},
@@ -83,6 +85,10 @@ public final class ScreenshotTest {
                 run(server, "difficulty easy");
                 for (int i = 1; i < SHOTS[shot].length; i++) {
                     String command = SHOTS[shot][i];
+                    if (command.equals("#poses")) {
+                        poses(server);
+                        continue;
+                    }
                     if (command.equals("#companion")) {
                         makeCompanion(server);
                         continue;
@@ -98,7 +104,7 @@ public final class ScreenshotTest {
             // walk far away, the friend has to come along
             if (step == 100) server.execute(() -> run(server, "tp @a 38 211 -4 0 10"));
             if (step == 240) server.execute(() -> {
-                run(server, "execute as @a at @s run tp @s ~ ~ ~ facing entity @e[type=kobolds_dwarves:dwarf,limit=1,sort=nearest] eyes");
+                run(server, "execute at @e[type=kobolds_dwarves:dwarf,x=38,y=211,z=-4,distance=..12,limit=1] run tp @a ~ ~0.6 ~-3.5 0 12");
                 var player = server.getPlayerManager().getPlayerList().get(0);
                 var friends = player.getWorld().getEntitiesByClass(com.dimonza.kobolds.entity.DwarfEntity.class,
                         player.getBoundingBox().expand(8), d -> d.companionOf() != null);
@@ -116,6 +122,22 @@ public final class ScreenshotTest {
             return java.nio.file.Files.readString(net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve(file));
         } catch (java.io.IOException e) {
             return "say missing " + file;
+        }
+    }
+
+    /** the sitting and dancing poses side by side, on the floor left over from the previous shot */
+    private static void poses(MinecraftServer server) {
+        run(server, "kill @e[type=!player,x=0,y=191,z=0,distance=..12]");
+        ServerWorld world = server.getPlayerManager().getPlayerList().get(0).getServerWorld();
+        var types = java.util.List.of(com.dimonza.kobolds.KoboldsDwarves.DWARF, com.dimonza.kobolds.KoboldsDwarves.DWARF,
+                com.dimonza.kobolds.KoboldsDwarves.TRITONS.get(com.dimonza.kobolds.entity.TritonEntity.Kind.HUNTER),
+                com.dimonza.kobolds.KoboldsDwarves.TRITONS.get(com.dimonza.kobolds.entity.TritonEntity.Kind.GUARD));
+        for (int i = 0; i < types.size(); i++) {
+            var folk = (com.dimonza.kobolds.entity.FolkEntity) types.get(i).create(world);
+            folk.refreshPositionAndAngles(2.4 - i * 1.6, 191, 0, 160, 0);
+            folk.setAiDisabled(true);
+            folk.pose(i % 2 == 0 ? com.dimonza.kobolds.entity.FolkEntity.POSE_SIT : com.dimonza.kobolds.entity.FolkEntity.POSE_DANCE);
+            world.spawnEntity(folk);
         }
     }
 

@@ -101,6 +101,11 @@ public abstract class FolkEntity extends MerchantEntity implements GeoEntity, Sp
         speechTicks = 70;
     }
 
+    /** POSE_SIT and friends; the routine overrides it again on the next check */
+    public void pose(int activity) {
+        dataTracker.set(ACTIVITY, activity);
+    }
+
     public UUID companionOf() {
         return companionOf;
     }
@@ -339,7 +344,8 @@ public abstract class FolkEntity extends MerchantEntity implements GeoEntity, Sp
 
     private void liveTheHour() {
         BlockPos place = duty();
-        boolean there = place != null && place.isWithinDistance(getBlockPos(), isEvening() ? 6 : 3.2);
+        boolean there = place != null && place.isWithinDistance(getBlockPos(), isEvening() ? 7 : 3.2)
+                && (!isEvening() || getNavigation().isIdle());
         int pose = POSE_NONE;
         if (isFestival() && there) {
             pose = POSE_DANCE;
@@ -387,19 +393,22 @@ public abstract class FolkEntity extends MerchantEntity implements GeoEntity, Sp
         public boolean canStart() {
             if (companionOf != null || busy() || chatPartner != null || random.nextInt(10) != 0) return false;
             target = duty();
-            return target != null && !target.isWithinDistance(getBlockPos(), 3.2);
+            if (target != null && isEvening() && !isBaby()) {
+                // everybody has a place of their own around the bell, so they do not pile up
+                double angle = getId() * 2.39996, radius = 2.5 + getId() % 3;
+                target = target.add((int) Math.round(Math.cos(angle) * radius), 0, (int) Math.round(Math.sin(angle) * radius));
+            }
+            return target != null && !target.isWithinDistance(getBlockPos(), 2.0);
         }
 
         @Override
         public void start() {
-            double spread = isEvening() ? 3 : 1;
-            getNavigation().startMovingTo(target.getX() + 0.5 + (random.nextDouble() - 0.5) * spread * 2, target.getY(),
-                    target.getZ() + 0.5 + (random.nextDouble() - 0.5) * spread * 2, 0.8);
+            getNavigation().startMovingTo(target.getX() + 0.5, target.getY(), target.getZ() + 0.5, 0.8);
         }
 
         @Override
         public boolean shouldContinue() {
-            return !busy() && !getNavigation().isIdle() && !target.isWithinDistance(getBlockPos(), 2.5);
+            return !busy() && !getNavigation().isIdle() && !target.isWithinDistance(getBlockPos(), 1.5);
         }
     }
 
