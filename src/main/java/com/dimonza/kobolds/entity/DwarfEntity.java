@@ -103,6 +103,7 @@ public class DwarfEntity extends MerchantEntity implements GeoEntity, Fighter {
         offers.add(offer(new ItemStack(Items.EMERALD, 10), new ItemStack(Items.IRON_AXE), 4));
         offers.add(offer(new ItemStack(Items.EMERALD, 3), new ItemStack(Items.LANTERN, 4), 12));
         offers.add(offer(new ItemStack(Items.EMERALD, 14), new ItemStack(Items.DIAMOND), 6));
+        offers.add(offer(new ItemStack(Items.DIAMOND, 48), new ItemStack(com.dimonza.kobolds.KoboldsDwarves.BLUNDERBUSS), 1));
     }
 
     private static TradeOffer offer(ItemStack buy, ItemStack sell, int uses) {

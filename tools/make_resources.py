@@ -5,6 +5,8 @@ sys.path.insert(0, HERE)
 from PIL import Image
 NS = 'kobolds_dwarves'; A = f'{RES}/assets/{NS}'; D = f'{RES}/data/{NS}'
 TMP = tempfile.mkdtemp()
+sys.path.insert(0, HERE)
+import kobold_caves
 
 def write(path, obj):
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -87,6 +89,78 @@ for lang, t in dict(ru_ru=('Дворф', 'Кобольд', 'Камень', 'Яй
             f'block.{NS}.copper_gear', f'block.{NS}.iron_gear', f'block.{NS}.oxidized_gear', f'itemGroup.{NS}', f'message.{NS}.raid']
     write(f'{A}/lang/{lang}.json', dict(zip(keys, t)))
 
+# ---- drill: model, texture, item ----
+def drill_assets():
+    iron, brass, dark = [0, 0], [0, 48], [0, 80]
+    def cube(x, y, z, w, h, d, uv, **kw): return dict(origin=[x, y, z], size=[w, h, d], uv=uv, **kw)
+    body = [cube(-9, 4, -7, 18, 6, 18, iron), cube(-10, 9, -8, 20, 2, 3, brass), cube(-10, 9, 9, 20, 2, 3, brass),
+            cube(-9, 10, -5, 2, 6, 14, iron), cube(7, 10, -5, 2, 6, 14, iron), cube(-7, 10, 7, 14, 10, 2, brass),
+            cube(-6, 10, -1, 12, 2, 8, dark), cube(4, 12, 9, 3, 10, 3, dark), cube(3, 22, 8, 5, 2, 5, brass),
+            cube(-8, 11, -7, 4, 4, 2, brass), cube(4, 11, -7, 4, 4, 2, brass)]
+    for x in (-13, 9):
+        body.append(cube(x, 0, -10, 4, 6, 22, dark))
+        body += [cube(x - .5, 1, z, 5, 4, 4, brass) for z in (-9, -1, 7)]
+    bit = [cube(-8, 1, -10, 16, 16, 3, brass)]
+    for i, size in enumerate((14, 12, 10, 8, 6, 4, 2)):
+        bit.append(cube(-size / 2, 9 - size / 2, -13 - i * 3, size, size, 3, iron if i < 6 else brass, pivot=[0, 9, 0], rotation=[0, 0, i * 22.5]))
+    write(f'{A}/geo/entity/dwarf_drill.geo.json', {"format_version": "1.12.0", "minecraft:geometry": [{
+        "description": {"identifier": "geometry.dwarf_drill", "texture_width": 128, "texture_height": 128,
+                        "visible_bounds_width": 5, "visible_bounds_height": 4, "visible_bounds_offset": [0, 1, 0]},
+        "bones": [{"name": "body", "pivot": [0, 0, 0], "cubes": body}, {"name": "bit", "parent": "body", "pivot": [0, 9, 0], "cubes": bit}]}]})
+    write(f'{A}/animations/entity/dwarf_drill.animation.json', {"format_version": "1.8.0", "animations": {"animation.dwarf_drill.drill": {
+        "loop": True, "animation_length": 0.5, "bones": {"bit": {"rotation": {"0.0": [0, 0, 0], "0.5": [0, 0, 360]}}}}}})
+    r = random.Random(12); img = Image.new('RGBA', (128, 128))
+    for y in range(128):
+        for x in range(128):
+            c = (152, 154, 162) if y < 48 else (196, 150, 62) if y < 80 else (56, 52, 56)
+            k = .9 + r.random() * .16 + (.2 if y % 6 == 0 else 0) - (.22 if y % 6 == 5 or x % 12 == 11 else 0)
+            if x % 6 == 2 and y % 6 == 2: k += .35   # rivets
+            img.putpixel((x, y), tuple(min(255, int(v * k)) for v in c) + (255,))
+    os.makedirs(f'{A}/textures/entity', exist_ok=True)
+    img.save(f'{A}/textures/entity/dwarf_drill.png')
+    Image.new('RGBA', (128, 128)).save(f'{A}/textures/entity/dwarf_drill_glowmask.png')
+    icon = Image.new('RGBA', (16, 16))
+    for x in range(1, 10):
+        h = (x + 1) // 2
+        for y in range(8 - h, 8 + h): icon.putpixel((x, y), (200, 200, 208, 255) if (x + y) % 3 else (110, 112, 122, 255))
+    for x in range(9, 15):
+        for y in range(4, 12): icon.putpixel((x, y), (196, 150, 62, 255))
+        for y in (12, 13): icon.putpixel((x, y), (56, 52, 56, 255))
+    icon.save(f'{A}/textures/item/dwarf_drill.png')
+    write(f'{A}/models/item/dwarf_drill.json', {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/dwarf_drill"}})
+    write(f'{D}/recipes/dwarf_drill.json', {"type": "minecraft:crafting_shaped", "pattern": [" I ", "IGI", "BMB"],
+        "key": {"I": {"item": "minecraft:iron_ingot"}, "G": {"item": f"{NS}:copper_gear"}, "B": {"item": "minecraft:iron_block"}, "M": {"item": "minecraft:minecart"}},
+        "result": {"item": f"{NS}:dwarf_drill"}})
+    write(f'{D}/tags/worldgen/structure/kobold_villages.json', {"replace": False, "values": [f"{NS}:kobold_village"]})
+drill_assets()
+for lang, extra in (('ru_ru', ('Дворфийский бур', 'Дворфийский бур', 'Кобольды там: X %s, Z %s', 'Впереди лава, бур остановлен')),
+                    ('en_us', ('Dwarven Drill', 'Dwarven Drill', 'Kobolds are at X %s, Z %s', 'Lava ahead, drill stopped'))):
+    p = f'{A}/lang/{lang}.json'; t = json.load(open(p))
+    t.update(zip((f'entity.{NS}.dwarf_drill', f'item.{NS}.dwarf_drill', f'message.{NS}.drill_target', f'message.{NS}.drill_lava'), extra))
+    write(p, t)
+
+# ---- blunderbuss item: 3D model built like the dwarf's gun ----
+def gun_model():
+    parts = [('gold', -10, 5, -6, 3, 3, 8), ('iron', -9.5, 5.5, -11, 2, 2, 5), ('gold', -10.5, 4.5, -14, 4, 4, 3),
+             ('hole', -9.5, 5.5, -14.1, 2, 2, 1), ('iron', -9, 8, -4, 1, 2, 2), ('wood', -9.5, 3, -1, 2, 3, 2), ('wood', -10, 5, 2, 3, 3, 3)]
+    elements = []
+    for mat, x, y, z, w, h, d in parts:
+        a = [round(x + 16.5, 2), round(y + 1.5, 2), round(z + 12.5, 2)]
+        elements.append({"from": a, "to": [round(a[0] + w, 2), round(a[1] + h, 2), round(a[2] + d, 2)],
+                         "faces": {f: {"texture": f"#{mat}"} for f in ('north', 'south', 'east', 'west', 'up', 'down')}})
+    hand = {"rotation": [0, 0, 0], "translation": [0, 2.5, 0], "scale": [0.8, 0.8, 0.8]}
+    first = {"rotation": [0, 0, 0], "translation": [1, 3, 0], "scale": [0.7, 0.7, 0.7]}
+    write(f'{A}/models/item/dwarf_blunderbuss.json', {"textures": {"gold": "minecraft:block/gold_block", "iron": "minecraft:block/iron_block",
+        "wood": "minecraft:block/spruce_planks", "hole": "minecraft:block/coal_block", "particle": "minecraft:block/gold_block"},
+        "gui_light": "front", "elements": elements, "display": {
+            "thirdperson_righthand": hand, "thirdperson_lefthand": hand, "firstperson_righthand": first, "firstperson_lefthand": first,
+            "gui": {"rotation": [20, 90, 0], "translation": [0, 0, 0], "scale": [0.85, 0.85, 0.85]},
+            "fixed": {"rotation": [0, 90, 0], "scale": [1.1, 1.1, 1.1]},
+            "ground": {"translation": [0, 3, 0], "scale": [0.6, 0.6, 0.6]}}})
+gun_model()
+for lang, name in (('ru_ru', 'Дворфийский мушкетон'), ('en_us', 'Dwarven Blunderbuss')):
+    p = f'{A}/lang/{lang}.json'; t = json.load(open(p)); t[f'item.{NS}.dwarf_blunderbuss'] = name; write(p, t)
+
 # ---- structures and world generation ----
 import structures as st
 st.OUT = TMP
@@ -122,7 +196,7 @@ def save(s, path, mobs=()):
     blocks = [{'pos': list(p), 'state': state(*v)} for p, v in s.v.items()]
     if inside: blocks += [{'pos': list(p), 'state': state('air', {})} for p in inside if p not in s.v]
     else: blocks += [{'pos': [x, y, z], 'state': state('air', {})} for x in range(size[0]) for y in range(size[1]) for z in range(size[2]) if (x, y, z) not in s.v]
-    ents = [{'pos': [x + .5, float(y), z + .5], 'blockPos': [x, y, z], 'nbt': {'id': f'{NS}:{who}', 'PersistenceRequired': 1}} for who, x, y, z in mobs]
+    ents = [{'pos': [x + .5, float(y), z + .5], 'blockPos': [x, y, z], 'nbt': {'id': f'{NS}:{who}', 'PersistenceRequired': 1, **({'FromVillage': 1} if who == 'dwarf_drill' else {})}} for who, x, y, z in mobs]
     t, d = st.T({'DataVersion': 3465, 'size': size, 'palette': pal, 'blocks': blocks, 'entities': ents})
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'wb') as f: f.write(gzip.compress(bytes([10, 0, 0]) + d, mtime=0))
@@ -141,17 +215,8 @@ def stand(s, who, wanted, y):
                 out.append((who, x, y, z)); used.add((x, z)); break
     return out
 
-def kobold_village():
-    base = st.village('kobold'); s = st.S(); s.put(base, 0, V['DEPTH'], 0)
-    n = random.Random(9); rock = st.mix(('deepslate', 7), ('blackstone', 2), ('smooth_basalt', 1))
-    for x in range(V['W'] + 1):
-        for z in range(V['D'] + 1):
-            for y in range(V['DEPTH']):
-                s.set(x, y, z, 'amethyst_block' if n.random() < .03 else rock())
-    V['enclose'](s, 'kobold'); st.connect(s); return s
-
-def village(name, s, who, wanted, weight_set):
-    mech(s); mobs = stand(s, who, wanted, V['DEPTH'] + 1)
+def village(name, s, mobs):
+    mech(s)
     print(name, save(s, f'{D}/structures/{name}.nbt', mobs), 'mobs', len(mobs))
     write(f'{D}/worldgen/template_pool/{name}.json', {"fallback": "minecraft:empty", "elements": [{"weight": 1, "element": {
         "element_type": "minecraft:single_pool_element", "location": f"{NS}:{name}", "processors": "minecraft:empty", "projection": "rigid"}}]})
@@ -160,10 +225,51 @@ def village(name, s, who, wanted, weight_set):
         "start_height": {"type": "minecraft:uniform", "min_inclusive": {"absolute": -48}, "max_inclusive": {"absolute": -8}},
         "max_distance_from_center": 80, "use_expansion_hack": False})
 
+TUNNEL = 16
+def add_tunnels(village):
+    """shift the village and lead three mine tunnels out of it: front, left and right"""
+    s = st.S(); d = V['DEPTH']; r = random.Random(31); T = TUNNEL
+    for (x, y, z), v in village.v.items(): s.v[x + T, y, z + T] = v
+    s.inside = {(x + T, y, z + T) for x, y, z in village.inside}
+    rock = lambda: r.choices(('stone', 'andesite', 'cobblestone'), (7, 2, 1))[0]
+    def tunnel(cell, start, end):
+        """cell(step, across) -> (x, z); step grows outwards"""
+        for i in range(start, end + 1):
+            for a in range(-2, 3):
+                x, z = cell(i, a)
+                for y in range(d, d + 6):
+                    p = (x, y, z); wall = abs(a) == 2 or y in (d, d + 5)
+                    if wall:
+                        if p not in s.v and p not in s.inside: s.v[p] = (rock(), {})
+                    else:
+                        s.v.pop(p, None); s.inside.add(p)
+            x, z = cell(i, 0)
+            s.v[x, d, z] = ('cobblestone' if r.random() < .25 else 'stone_bricks', {})
+            s.inside.discard((x, d, z))
+            if i % 5 == 2:                                  # timber support with a lamp
+                for a in (-1, 1):
+                    for y in range(d + 1, d + 4):
+                        q = cell(i, a); p = (q[0], y, q[1]); s.v[p] = ('spruce_fence', {}); s.inside.discard(p)
+                for a in (-1, 0, 1):
+                    q = cell(i, a); p = (q[0], d + 4, q[1]); s.v[p] = ('dark_oak_planks', {}); s.inside.discard(p)
+                q = cell(i, 0); p = (q[0], d + 3, q[1]); s.v[p] = ('lantern', {'hanging': 'true'}); s.inside.discard(p)
+    W = V['W']
+    tunnel(lambda i, a: (26 + T + a, T + 2 - i), 0, T + 2)          # front
+    tunnel(lambda i, a: (T + 12 - i, T + 8 + a), 0, T + 12)         # left
+    tunnel(lambda i, a: (T + W - 12 + i, T + 8 + a), 0, T + 12)     # right
+    st.connect(s)
+    return s
+
 dwarves = [(26, 7), (15, 8), (38, 8), (23, 26), (34, 9), (12, 9), (29, 17), (8, 17)]
 for kind in ('iron', 'diamond', 'emerald'):
-    village(f'dwarf_village_{kind}', V['build'](kind, True), 'dwarf', dwarves, None)
-village('kobold_village', kobold_village(), 'kobold', [(23, 6), (29, 8), (15, 4), (25, 18), (40, 11), (12, 6), (34, 14), (10, 20), (44, 26)], None)
+    s = V['build'](kind, True); mech(s)
+    s = add_tunnels(s)
+    mobs = stand(s, 'dwarf', [(x + TUNNEL, z + TUNNEL) for x, z in dwarves], V['DEPTH'] + 1)
+    # a drill waits in a side tunnel; it removes itself if no kobolds live nearby
+    mobs += [('dwarf_drill', 6, V['DEPTH'] + 1, TUNNEL + 8), ('dwarf_drill', TUNNEL * 2 + V['W'] - 6, V['DEPTH'] + 1, TUNNEL + 8)]
+    village(f'dwarf_village_{kind}', s, mobs)
+caves = kobold_caves.build(); kobold_caves.check(caves)
+village('kobold_village', caves, caves.mobs)
 
 def placement(salt):
     return {"type": "minecraft:random_spread", "spacing": 32, "separation": 10, "salt": salt}

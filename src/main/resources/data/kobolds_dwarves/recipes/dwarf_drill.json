@@ -1,0 +1,25 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  " I ",
+  "IGI",
+  "BMB"
+ ],
+ "key": {
+  "I": {
+   "item": "minecraft:iron_ingot"
+  },
+  "G": {
+   "item": "kobolds_dwarves:copper_gear"
+  },
+  "B": {
+   "item": "minecraft:iron_block"
+  },
+  "M": {
+   "item": "minecraft:minecart"
+  }
+ },
+ "result": {
+  "item": "kobolds_dwarves:dwarf_drill"
+ }
+}

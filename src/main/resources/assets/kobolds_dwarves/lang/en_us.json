@@ -8,5 +8,10 @@
  "block.kobolds_dwarves.iron_gear": "Iron Gear",
  "block.kobolds_dwarves.oxidized_gear": "Oxidized Gear",
  "itemGroup.kobolds_dwarves": "Kobolds & Dwarves",
- "message.kobolds_dwarves.raid": "Kobolds are attacking the dwarves!"
+ "message.kobolds_dwarves.raid": "Kobolds are attacking the dwarves!",
+ "entity.kobolds_dwarves.dwarf_drill": "Dwarven Drill",
+ "item.kobolds_dwarves.dwarf_drill": "Dwarven Drill",
+ "message.kobolds_dwarves.drill_target": "Kobolds are at X %s, Z %s",
+ "message.kobolds_dwarves.drill_lava": "Lava ahead, drill stopped",
+ "item.kobolds_dwarves.dwarf_blunderbuss": "Dwarven Blunderbuss"
 }

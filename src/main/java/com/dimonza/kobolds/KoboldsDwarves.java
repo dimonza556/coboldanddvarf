@@ -2,9 +2,11 @@ package com.dimonza.kobolds;
 
 import com.dimonza.kobolds.block.GearBlock;
 import com.dimonza.kobolds.block.GearBlockEntity;
+import com.dimonza.kobolds.entity.DrillEntity;
 import com.dimonza.kobolds.entity.DwarfEntity;
 import com.dimonza.kobolds.entity.KoboldEntity;
 import com.dimonza.kobolds.entity.ShotEntity;
+import com.dimonza.kobolds.item.BlunderbussItem;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
@@ -44,6 +46,10 @@ public class KoboldsDwarves implements ModInitializer {
             FabricEntityTypeBuilder.<ShotEntity>create(SpawnGroup.MISC, ShotEntity::new)
                     .dimensions(EntityDimensions.fixed(0.25f, 0.25f)).trackRangeBlocks(64).trackedUpdateRate(10).build());
 
+    public static final EntityType<DrillEntity> DRILL = Registry.register(Registries.ENTITY_TYPE, id("dwarf_drill"),
+            FabricEntityTypeBuilder.<DrillEntity>create(SpawnGroup.MISC, DrillEntity::new)
+                    .dimensions(EntityDimensions.fixed(1.4f, 1.2f)).trackRangeBlocks(80).build());
+
     public static final Block COPPER_GEAR = gear("copper_gear");
     public static final Block IRON_GEAR = gear("iron_gear");
     public static final Block OXIDIZED_GEAR = gear("oxidized_gear");
@@ -56,6 +62,12 @@ public class KoboldsDwarves implements ModInitializer {
     public static final Item KOBOLD_EGG = Registry.register(Registries.ITEM, id("kobold_spawn_egg"),
             new SpawnEggItem(KOBOLD, 0x9a2f22, 0xffd21f, new FabricItemSettings()));
 
+    public static final Item DRILL_ITEM = Registry.register(Registries.ITEM, id("dwarf_drill"),
+            new SpawnEggItem(DRILL, 0xffffff, 0xffffff, new FabricItemSettings().maxCount(1)));
+
+    public static final Item BLUNDERBUSS = Registry.register(Registries.ITEM, id("dwarf_blunderbuss"),
+            new BlunderbussItem(new FabricItemSettings().maxDamage(250)));
+
     private static Block gear(String name) {
         Block block = Registry.register(Registries.BLOCK, id(name),
                 new GearBlock(AbstractBlock.Settings.copy(Blocks.COPPER_BLOCK).nonOpaque().noCollision()));
@@ -67,12 +79,15 @@ public class KoboldsDwarves implements ModInitializer {
     public void onInitialize() {
         FabricDefaultAttributeRegistry.register(DWARF, DwarfEntity.createDwarfAttributes());
         FabricDefaultAttributeRegistry.register(KOBOLD, KoboldEntity.createKoboldAttributes());
+        FabricDefaultAttributeRegistry.register(DRILL, DrillEntity.createDrillAttributes());
         Registry.register(Registries.ITEM_GROUP, id("main"), FabricItemGroup.builder()
                 .icon(() -> new ItemStack(COPPER_GEAR))
                 .displayName(Text.translatable("itemGroup.kobolds_dwarves"))
                 .entries((context, entries) -> {
                     entries.add(DWARF_EGG);
                     entries.add(KOBOLD_EGG);
+                    entries.add(DRILL_ITEM);
+                    entries.add(BLUNDERBUSS);
                     entries.add(COPPER_GEAR);
                     entries.add(IRON_GEAR);
                     entries.add(OXIDIZED_GEAR);

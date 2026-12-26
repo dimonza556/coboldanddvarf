@@ -38,12 +38,12 @@ public final class SmokeTest {
                 continue;
             }
             BlockPos pos = new BlockPos(x, -40, 0);
-            for (int cx = x >> 4; cx <= (x + 60) >> 4; cx++) {
+            for (int cx = x >> 4; cx <= (x + 90) >> 4; cx++) {
                 for (int cz = 0; cz <= 3; cz++) world.setChunkForced(cx, cz, true);
             }
             template.get().place(world, pos, pos, new StructurePlacementData(), world.getRandom(), 2);
             LOG.info("OK placed {} {}", name, template.get().getSize());
-            x += 80;
+            x += 100;
         }
         for (String name : new String[]{"dwarf_village_iron", "dwarf_village_diamond", "dwarf_village_emerald", "kobold_village"}) {
             server.getCommandManager().executeWithPrefix(server.getCommandSource(), "locate structure kobolds_dwarves:" + name);
@@ -55,7 +55,7 @@ public final class SmokeTest {
         if (ticks < 0 || ++ticks < 300) return;
         ticks = -1;
         ServerWorld world = server.getOverworld();
-        Box all = new Box(-50, -64, -50, 1000, 40, 100);
+        Box all = new Box(-50, -64, -50, 1100, 40, 100);
         LOG.info("OK alive dwarves={} kobolds={}",
                 world.getEntitiesByClass(DwarfEntity.class, all, e -> true).size(),
                 world.getEntitiesByClass(KoboldEntity.class, all, e -> true).size());

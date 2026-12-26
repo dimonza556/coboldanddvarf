@@ -8,5 +8,10 @@
  "block.kobolds_dwarves.iron_gear": "Железная шестерня",
  "block.kobolds_dwarves.oxidized_gear": "Окисленная шестерня",
  "itemGroup.kobolds_dwarves": "Дворфы и кобольды",
- "message.kobolds_dwarves.raid": "Кобольды идут на дворфов!"
+ "message.kobolds_dwarves.raid": "Кобольды идут на дворфов!",
+ "entity.kobolds_dwarves.dwarf_drill": "Дворфийский бур",
+ "item.kobolds_dwarves.dwarf_drill": "Дворфийский бур",
+ "message.kobolds_dwarves.drill_target": "Кобольды там: X %s, Z %s",
+ "message.kobolds_dwarves.drill_lava": "Впереди лава, бур остановлен",
+ "item.kobolds_dwarves.dwarf_blunderbuss": "Дворфийский мушкетон"
 }
