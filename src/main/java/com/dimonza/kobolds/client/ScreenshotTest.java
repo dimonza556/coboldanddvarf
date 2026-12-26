@@ -14,6 +14,7 @@ public final class ScreenshotTest {
     /** name, then the commands that set the shot up. Villages were placed by SmokeTest at y=-40. */
     private static final String[][] SHOTS = {
             {"closeup",
+                    "effect give @a minecraft:night_vision 600 0 true",
                     "fill -10 150 -10 10 150 10 minecraft:polished_andesite",
                     "fill -8 151 4 8 156 4 minecraft:spruce_planks",
                     "fill -8 154 -2 8 154 -2 minecraft:light",
@@ -23,7 +24,7 @@ public final class ScreenshotTest {
                     "summon kobolds_dwarves:dwarf -1.3 151 0 {NoAI:1b,Rotation:[180f,0f]}",
                     "summon kobolds_dwarves:kobold 1.3 151 0 {NoAI:1b,Rotation:[180f,0f]}",
                     "tp @a 0 150.6 -3.6 0 8"},
-            {"village_iron", "tp @a 506 -26 3 0 22"},
+            {"village_iron", "effect clear @a", "tp @a 506 -26 3 0 22"},
             {"village_diamond", "tp @a 586 -26 3 0 22"},
             {"village_emerald", "tp @a 666 -26 3 0 22"},
             {"village_kobold", "tp @a 746 -26 3 0 22"},
