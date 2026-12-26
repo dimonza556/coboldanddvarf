@@ -405,7 +405,7 @@ def flip(ch,v):
 def export(m,anims):
     m.pack(); img,glow=m.paint(); n=m.name
     for d in ('geo/entity','animations/entity','textures/entity'): os.makedirs(f'{OUT}/{d}',exist_ok=True)
-    img.save(f'{OUT}/textures/entity/{n}.png'); glow.save(f'{OUT}/textures/entity/{n}_glowmask.png')
+    img.save(f'{OUT}/textures/entity/{n}.png'); glow.save(f'{OUT}/textures/entity/{n}_eyes.png')
     bones=[]
     for b in m.bones:
         px,py,pz=b['pivot']; g=dict(name=b['name'],pivot=[-px or 0,py,pz])
