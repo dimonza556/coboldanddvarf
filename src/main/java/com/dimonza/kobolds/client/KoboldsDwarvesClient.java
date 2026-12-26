@@ -1,0 +1,17 @@
+package com.dimonza.kobolds.client;
+
+import com.dimonza.kobolds.KoboldsDwarves;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.minecraft.client.render.block.entity.BlockEntityRendererFactories;
+import net.minecraft.client.render.entity.FlyingItemEntityRenderer;
+
+public class KoboldsDwarvesClient implements ClientModInitializer {
+    @Override
+    public void onInitializeClient() {
+        EntityRendererRegistry.register(KoboldsDwarves.DWARF, context -> new MobRenderer<>(context, "dwarf", 0.85f));
+        EntityRendererRegistry.register(KoboldsDwarves.KOBOLD, context -> new MobRenderer<>(context, "kobold", 0.9f));
+        EntityRendererRegistry.register(KoboldsDwarves.SHOT, FlyingItemEntityRenderer::new);
+        BlockEntityRendererFactories.register(KoboldsDwarves.GEAR_ENTITY, context -> new GearRenderer());
+    }
+}

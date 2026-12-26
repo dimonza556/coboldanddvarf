@@ -1,0 +1,12 @@
+{
+ "entity.kobolds_dwarves.dwarf": "Дворф",
+ "entity.kobolds_dwarves.kobold": "Кобольд",
+ "entity.kobolds_dwarves.shot": "Камень",
+ "item.kobolds_dwarves.dwarf_spawn_egg": "Яйцо призыва дворфа",
+ "item.kobolds_dwarves.kobold_spawn_egg": "Яйцо призыва кобольда",
+ "block.kobolds_dwarves.copper_gear": "Медная шестерня",
+ "block.kobolds_dwarves.iron_gear": "Железная шестерня",
+ "block.kobolds_dwarves.oxidized_gear": "Окисленная шестерня",
+ "itemGroup.kobolds_dwarves": "Дворфы и кобольды",
+ "message.kobolds_dwarves.raid": "Кобольды идут на дворфов!"
+}

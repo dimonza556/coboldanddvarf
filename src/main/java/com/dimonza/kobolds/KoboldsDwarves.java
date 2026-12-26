@@ -1,0 +1,84 @@
+package com.dimonza.kobolds;
+
+import com.dimonza.kobolds.block.GearBlock;
+import com.dimonza.kobolds.block.GearBlockEntity;
+import com.dimonza.kobolds.entity.DwarfEntity;
+import com.dimonza.kobolds.entity.KoboldEntity;
+import com.dimonza.kobolds.entity.ShotEntity;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityTypeBuilder;
+import net.minecraft.block.AbstractBlock;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.BlockEntityType;
+import net.minecraft.entity.EntityDimensions;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.SpawnGroup;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.SpawnEggItem;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
+
+public class KoboldsDwarves implements ModInitializer {
+    public static final String ID = "kobolds_dwarves";
+
+    public static Identifier id(String path) {
+        return new Identifier(ID, path);
+    }
+
+    public static final EntityType<DwarfEntity> DWARF = Registry.register(Registries.ENTITY_TYPE, id("dwarf"),
+            FabricEntityTypeBuilder.<DwarfEntity>create(SpawnGroup.CREATURE, DwarfEntity::new)
+                    .dimensions(EntityDimensions.fixed(0.8f, 1.4f)).build());
+    public static final EntityType<KoboldEntity> KOBOLD = Registry.register(Registries.ENTITY_TYPE, id("kobold"),
+            FabricEntityTypeBuilder.<KoboldEntity>create(SpawnGroup.MONSTER, KoboldEntity::new)
+                    .dimensions(EntityDimensions.fixed(0.7f, 1.5f)).build());
+    public static final EntityType<ShotEntity> SHOT = Registry.register(Registries.ENTITY_TYPE, id("shot"),
+            FabricEntityTypeBuilder.<ShotEntity>create(SpawnGroup.MISC, ShotEntity::new)
+                    .dimensions(EntityDimensions.fixed(0.25f, 0.25f)).trackRangeBlocks(64).trackedUpdateRate(10).build());
+
+    public static final Block COPPER_GEAR = gear("copper_gear");
+    public static final Block IRON_GEAR = gear("iron_gear");
+    public static final Block OXIDIZED_GEAR = gear("oxidized_gear");
+
+    public static final BlockEntityType<GearBlockEntity> GEAR_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, id("gear"),
+            FabricBlockEntityTypeBuilder.create(GearBlockEntity::new, COPPER_GEAR, IRON_GEAR, OXIDIZED_GEAR).build());
+
+    public static final Item DWARF_EGG = Registry.register(Registries.ITEM, id("dwarf_spawn_egg"),
+            new SpawnEggItem(DWARF, 0x47586a, 0xc4963a, new FabricItemSettings()));
+    public static final Item KOBOLD_EGG = Registry.register(Registries.ITEM, id("kobold_spawn_egg"),
+            new SpawnEggItem(KOBOLD, 0x9a2f22, 0xffd21f, new FabricItemSettings()));
+
+    private static Block gear(String name) {
+        Block block = Registry.register(Registries.BLOCK, id(name),
+                new GearBlock(AbstractBlock.Settings.copy(Blocks.COPPER_BLOCK).nonOpaque().noCollision()));
+        Registry.register(Registries.ITEM, id(name), new BlockItem(block, new FabricItemSettings()));
+        return block;
+    }
+
+    @Override
+    public void onInitialize() {
+        FabricDefaultAttributeRegistry.register(DWARF, DwarfEntity.createDwarfAttributes());
+        FabricDefaultAttributeRegistry.register(KOBOLD, KoboldEntity.createKoboldAttributes());
+        Registry.register(Registries.ITEM_GROUP, id("main"), FabricItemGroup.builder()
+                .icon(() -> new ItemStack(COPPER_GEAR))
+                .displayName(Text.translatable("itemGroup.kobolds_dwarves"))
+                .entries((context, entries) -> {
+                    entries.add(DWARF_EGG);
+                    entries.add(KOBOLD_EGG);
+                    entries.add(COPPER_GEAR);
+                    entries.add(IRON_GEAR);
+                    entries.add(OXIDIZED_GEAR);
+                })
+                .build());
+        KoboldRaids.register();
+        SmokeTest.register();
+    }
+}

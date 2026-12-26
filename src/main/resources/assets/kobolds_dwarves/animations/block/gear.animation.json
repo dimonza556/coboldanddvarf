@@ -1,0 +1,25 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.gear.spin": {
+   "loop": true,
+   "animation_length": 8,
+   "bones": {
+    "gear": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "8.0": [
+       0,
+       0,
+       360
+      ]
+     }
+    }
+   }
+  }
+ }
+}

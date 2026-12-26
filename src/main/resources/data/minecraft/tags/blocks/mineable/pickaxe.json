@@ -1,0 +1,8 @@
+{
+ "replace": false,
+ "values": [
+  "kobolds_dwarves:copper_gear",
+  "kobolds_dwarves:iron_gear",
+  "kobolds_dwarves:oxidized_gear"
+ ]
+}

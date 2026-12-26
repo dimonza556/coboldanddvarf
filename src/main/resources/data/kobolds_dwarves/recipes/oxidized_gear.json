@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "ingredients": [
+  {
+   "item": "kobolds_dwarves:copper_gear"
+  },
+  {
+   "item": "minecraft:moss_block"
+  }
+ ],
+ "result": {
+  "item": "kobolds_dwarves:oxidized_gear"
+ }
+}

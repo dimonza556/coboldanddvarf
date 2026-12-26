@@ -1,0 +1,22 @@
+{
+ "structures": [
+  {
+   "structure": "kobolds_dwarves:dwarf_village_iron",
+   "weight": 18
+  },
+  {
+   "structure": "kobolds_dwarves:dwarf_village_diamond",
+   "weight": 1
+  },
+  {
+   "structure": "kobolds_dwarves:dwarf_village_emerald",
+   "weight": 1
+  }
+ ],
+ "placement": {
+  "type": "minecraft:random_spread",
+  "spacing": 32,
+  "separation": 10,
+  "salt": 84127365
+ }
+}
