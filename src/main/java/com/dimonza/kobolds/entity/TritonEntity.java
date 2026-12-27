@@ -1,5 +1,7 @@
 package com.dimonza.kobolds.entity;
 
+import net.minecraft.nbt.NbtCompound;
+import com.dimonza.kobolds.item.DivingGear;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.entity.passive.FishEntity;
@@ -133,6 +135,19 @@ public class TritonEntity extends FolkEntity {
         return super.tryAttack(target);
     }
 
+    /** tritons saved before the diving shop opened get their goods again */
+    @Override
+    public void writeCustomDataToNbt(NbtCompound nbt) {
+        super.writeCustomDataToNbt(nbt);
+        nbt.putInt("Goods", 2);
+    }
+
+    @Override
+    public void readCustomDataFromNbt(NbtCompound nbt) {
+        super.readCustomDataFromNbt(nbt);
+        if (nbt.getInt("Goods") < 2) offers = null;
+    }
+
     @Override
     protected void fillRecipes() {
         TradeOfferList offers = getOffers();
@@ -149,6 +164,9 @@ public class TritonEntity extends FolkEntity {
                 offers.add(offer(shard, 5, Items.COOKED_SALMON, 4, 16));
                 offers.add(offer(Items.SALMON, 8, shard, 4, 16));
                 offers.add(offer(shard, 48, Items.TRIDENT, 1, 1));
+                offers.add(new TradeOffer(new ItemStack(shard, 64), new ItemStack(Items.PRISMARINE_CRYSTALS, 16),
+                        new ItemStack(DivingGear.SCUBA), 1, 20, 0.05f));
+                offers.add(offer(shard, 16, DivingGear.CYLINDER, 1, 8));
             }
             case ANGLER -> {
                 offers.add(offer(shard, 6, Items.TROPICAL_FISH, 2, 12));
@@ -156,6 +174,8 @@ public class TritonEntity extends FolkEntity {
                 offers.add(offer(shard, 12, Items.TROPICAL_FISH_BUCKET, 1, 4));
                 offers.add(offer(Items.PUFFERFISH, 3, shard, 5, 12));
                 offers.add(offer(Items.TROPICAL_FISH, 3, shard, 5, 12));
+                offers.add(offer(shard, 64, DivingGear.GOGGLES, 1, 1));
+                offers.add(offer(shard, 16, DivingGear.CYLINDER, 1, 8));
             }
             case SHAMAN -> {
                 // the only place to change prismarine for emeralds; selling back costs more, so no loop

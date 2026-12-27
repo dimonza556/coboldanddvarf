@@ -35,6 +35,20 @@ public final class ScreenshotTest {
                     "summon kobolds_dwarves:triton_hunter -1 171 0 {NoAI:1b,Rotation:[180f,0f]}",
                     "summon kobolds_dwarves:triton_angler -3 171 0 {NoAI:1b,Rotation:[180f,0f]}",
                     "tp @a 0 170.6 -4.6 0 8"},
+            // a long pool with lamps every eight blocks: first with bare eyes, then through the goggles
+            {"water_plain", "gamemode creative @a", "fill 100 180 -8 116 190 50 minecraft:sandstone", "fill 101 181 -7 115 189 49 minecraft:water",
+                    "fill 101 182 -7 115 182 49 minecraft:barrier",
+                    "fill 102 181 8 102 186 8 minecraft:sea_lantern", "fill 114 181 16 114 186 16 minecraft:red_concrete",
+                    "fill 103 181 24 103 186 24 minecraft:sea_lantern", "fill 113 181 32 113 186 32 minecraft:yellow_concrete",
+                    "fill 104 181 40 104 186 40 minecraft:sea_lantern", "effect give @a minecraft:night_vision 600 0 true",
+                    "tp @a 108 183 -5 0 0"},
+            {"water_goggles", "gamemode creative @a", "item replace entity @a armor.head with kobolds_dwarves:diving_goggles",
+                    "item replace entity @a armor.chest with kobolds_dwarves:scuba_tank", "tp @a 108 183 -5 0 0"},
+            {"diving_suit", "gamemode spectator @a", "fill -10 230 -10 10 230 10 minecraft:polished_andesite",
+                    "fill -8 231 4 8 236 4 minecraft:spruce_planks",
+                    "summon minecraft:armor_stand 1.2 231 0 {Rotation:[180f,0f],ShowArms:1b,ArmorItems:[{},{},{id:\"kobolds_dwarves:scuba_tank\",Count:1b},{id:\"kobolds_dwarves:diving_goggles\",Count:1b}]}",
+                    "summon minecraft:armor_stand -1.2 231 0 {Rotation:[20f,0f],ShowArms:1b,ArmorItems:[{},{},{id:\"kobolds_dwarves:scuba_tank\",Count:1b},{id:\"kobolds_dwarves:diving_goggles\",Count:1b}]}",
+                    "tp @a 0 230.6 -3 0 8"},
             {"children_and_dog",
                     "fill -10 190 -10 10 190 10 minecraft:polished_andesite",
                     "fill -8 191 4 8 195 4 minecraft:spruce_planks",
@@ -119,6 +133,15 @@ public final class ScreenshotTest {
                 LoggerFactory.getLogger("KD-SHOT").info("companion beside the player: {}", friends.size());
             });
         }
+        if (SHOTS[shot][0].equals("water_goggles") && step == 200) server.execute(() -> {
+            // breathing needs a diver who can drown
+            run(server, "gamemode survival @a");
+        });
+        if (SHOTS[shot][0].equals("water_goggles") && step == 280) server.execute(() -> {
+            var diver = server.getPlayerManager().getPlayerList().get(0);
+            LoggerFactory.getLogger("KD-SHOT").info("diver: lungs={} tanks={}", diver.getAir(),
+                    com.dimonza.kobolds.item.ScubaItem.air(diver.getEquippedStack(net.minecraft.entity.EquipmentSlot.CHEST)));
+        });
         if (step == PER_SHOT - 5) {
             ScreenshotRecorder.saveScreenshot(client.runDirectory, SHOTS[shot][0] + ".png", client.getFramebuffer(), text -> {
             });

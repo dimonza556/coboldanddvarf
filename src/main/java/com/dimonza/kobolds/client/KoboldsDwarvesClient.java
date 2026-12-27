@@ -10,6 +10,7 @@ public class KoboldsDwarvesClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ScreenshotTest.register();
+        DivingRenderer.register();
         EntityRendererRegistry.register(KoboldsDwarves.DWARF, context -> new MobRenderer<>(context, "dwarf", 0.85f));
         EntityRendererRegistry.register(KoboldsDwarves.KOBOLD, context -> new MobRenderer<>(context, "kobold", 0.9f));
         EntityRendererRegistry.register(KoboldsDwarves.DRILL, context -> new MobRenderer<>(context, "dwarf_drill", 1.0f));

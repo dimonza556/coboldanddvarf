@@ -75,6 +75,29 @@ public final class SmokeTest {
         ticks = 0;
     }
 
+    /** opens every loot chest of the test buildings once, so a broken loot table shows up here */
+    private static void chests(ServerWorld world, net.minecraft.util.math.Box all) {
+        java.util.Map<String, int[]> found = new java.util.TreeMap<>();
+        for (int cx = ((int) all.minX) >> 4; cx <= ((int) all.maxX) >> 4; cx++) {
+            for (int cz = ((int) all.minZ) >> 4; cz <= ((int) all.maxZ) >> 4; cz++) {
+                for (var entity : java.util.List.copyOf(world.getChunk(cx, cz).getBlockEntities().values())) {
+                    if (!(entity instanceof net.minecraft.block.entity.LootableContainerBlockEntity container)) continue;
+                    var nbt = container.createNbt();
+                    String table = nbt.getString("LootTable");
+                    if (!table.startsWith("kobolds_dwarves")) continue;
+                    container.checkLootInteraction(null);
+                    int stacks = 0;
+                    for (int i = 0; i < container.size(); i++) if (!container.getStack(i).isEmpty()) stacks++;
+                    int[] sum = found.computeIfAbsent(table, t -> new int[2]);
+                    sum[0]++;
+                    sum[1] += stacks;
+                }
+            }
+        }
+        found.forEach((table, sum) -> LOG.info("OK loot {}: chests={} stacks={}", table, sum[0], sum[1]));
+        if (found.size() < 4) LOG.error("FAIL loot tables seen: {}", found.keySet());
+    }
+
     /** generates a structure the way the world itself would, and tells the screenshot test where to look */
     private static void natural(ServerWorld world, String name) {
         Registry<Structure> registry = world.getRegistryManager().get(RegistryKeys.STRUCTURE);
@@ -145,6 +168,7 @@ public final class SmokeTest {
                 folk.stream().filter(f -> !f.speech().isEmpty()).count(),
                 folk.stream().mapToInt(f -> f.pendingRepairs()).sum(),
                 world.getEntitiesByClass(com.dimonza.kobolds.entity.MechDogEntity.class, all, e -> true).size());
+        chests(world, all);
         LOG.info("SMOKE DONE");
         server.stop(false);
     }

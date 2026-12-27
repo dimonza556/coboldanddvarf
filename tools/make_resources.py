@@ -182,6 +182,54 @@ for lang, names in TRITON_NAMES.items():
         t[f'item.{NS}.triton_{who}_spawn_egg'] = ('Яйцо призыва: ' if lang == 'ru_ru' else 'Spawn Egg: ') + name
     write(p, t)
 
+# ---- chest loot: useful, not a treasury ----
+def item(name, weight, lo=1, hi=1):
+    e = {"type": "minecraft:item", "name": name if ':' in name else 'minecraft:' + name, "weight": weight}
+    if hi > 1: e["functions"] = [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": lo, "max": hi}}]
+    return e
+def chest(name, rolls, entries, rare):
+    write(f'{D}/loot_tables/chests/{name}.json', {"type": "minecraft:chest", "pools": [
+        {"rolls": {"type": "minecraft:uniform", "min": rolls[0], "max": rolls[1]}, "entries": entries},
+        {"rolls": 1, "entries": rare + [{"type": "minecraft:empty", "weight": 80}]}]})
+chest('dwarf', (3, 6), [item('iron_ingot', 10, 1, 5), item('coal', 10, 2, 8), item('bread', 10, 1, 4), item('torch', 8, 4, 12), item('cooked_beef', 6, 1, 3),
+    item('gold_ingot', 5, 1, 3), item('iron_pickaxe', 3), item('emerald', 3, 1, 3), item('rail', 4, 4, 10)],
+    [item('diamond', 12, 1, 2), item('golden_apple', 5), item('iron_chestplate', 3)])
+chest('kobold', (3, 6), [item('redstone', 10, 2, 7), item('gold_nugget', 10, 3, 9), item('string', 8, 1, 4), item('arrow', 8, 3, 10), item('amethyst_shard', 7, 1, 5),
+    item('glowstone_dust', 6, 2, 6), item('gold_ingot', 5, 1, 3), item('iron_ingot', 5, 1, 3), item('gunpowder', 4, 1, 4)],
+    [item('diamond', 10, 1, 2), item('ender_pearl', 6), item('golden_sword', 4)])
+chest('triton_ruins', (3, 6), [item('prismarine_shard', 14, 3, 12), item('prismarine_crystals', 7, 1, 5), item('cod', 8, 1, 5), item('kelp', 7, 2, 8),
+    item('gold_nugget', 6, 2, 8), item('ink_sac', 5, 1, 3), item('iron_ingot', 4, 1, 3), item('emerald', 3, 1, 2)],
+    [item('nautilus_shell', 10), item(f'{NS}:air_cylinder', 6), item('diamond', 5), item('heart_of_the_sea', 1)])
+chest('triton_grotto', (3, 6), [item('prismarine_shard', 14, 4, 14), item('prismarine_crystals', 7, 1, 5), item('cooked_cod', 9, 2, 5), item('cooked_salmon', 7, 1, 4),
+    item('sea_pickle', 6, 1, 4), item('glow_ink_sac', 5, 1, 3), item('emerald', 4, 1, 3), item('gold_ingot', 4, 1, 3), item('fishing_rod', 3)],
+    [item(f'{NS}:air_cylinder', 10), item('nautilus_shell', 8), item('diamond', 6, 1, 2)])
+
+# ---- diving gear: icons, the worn model's texture, names ----
+def paint(path, size, rects):
+    im = Image.new('RGBA', size, (0, 0, 0, 0))
+    for x0, y0, x1, y1, colour in rects:
+        for x in range(x0, x1):
+            for y in range(y0, y1):
+                k = ((x * 7 + y * 13) % 5 - 2) * 4
+                im.putpixel((x, y), tuple(max(0, min(255, c + k)) for c in colour) + (255,))
+    os.makedirs(os.path.dirname(path), exist_ok=True); im.save(path)
+BRASS, DARK, GLASS, SHINE, STEEL, RUBBER = (201, 154, 60), (110, 80, 34), (70, 190, 220), (210, 248, 255), (130, 150, 165), (38, 40, 44)
+paint(f'{A}/textures/armor/diving.png', (64, 64), [
+    (0, 0, 12, 5, BRASS), (1, 1, 5, 4, GLASS), (2, 1, 3, 2, SHINE), (6, 1, 10, 4, GLASS), (12, 0, 20, 4, DARK), (0, 8, 40, 20, RUBBER),
+    (0, 24, 12, 36, STEEL), (0, 27, 12, 28, BRASS), (0, 33, 12, 34, BRASS), (3, 24, 4, 36, SHINE), (16, 24, 24, 28, BRASS), (24, 24, 40, 28, RUBBER), (40, 0, 64, 10, RUBBER)])
+paint(f'{A}/textures/item/diving_goggles.png', (16, 16), [(0, 7, 16, 9, RUBBER), (1, 4, 8, 12, BRASS), (8, 4, 15, 12, BRASS), (2, 5, 7, 11, GLASS), (9, 5, 14, 11, GLASS),
+    (3, 6, 5, 7, SHINE), (10, 6, 12, 7, SHINE)])
+paint(f'{A}/textures/item/scuba_tank.png', (16, 16), [(3, 3, 7, 15, STEEL), (9, 3, 13, 15, STEEL), (4, 4, 5, 14, SHINE), (10, 4, 11, 14, SHINE), (4, 1, 6, 3, BRASS), (10, 1, 12, 3, BRASS),
+    (5, 0, 11, 1, RUBBER), (2, 6, 14, 8, RUBBER), (2, 11, 14, 13, RUBBER)])
+paint(f'{A}/textures/item/air_cylinder.png', (16, 16), [(5, 4, 11, 15, (52, 170, 200)), (6, 5, 7, 14, SHINE), (6, 2, 10, 4, BRASS), (7, 0, 9, 2, STEEL), (5, 8, 11, 10, BRASS)])
+DIVING = {'ru_ru': ('Водолазные очки', 'Акваланг', 'Баллон с воздухом', 'Воздух: %s', 'Баллоны и так полные', 'Сначала надень акваланг', 'Акваланг заправлен: %s', 'Воздух кончился! Нужен новый баллон', 'Воздуха осталось: %s'),
+          'en_us': ('Diving Goggles', 'Scuba Tanks', 'Air Cylinder', 'Air: %s', 'The tanks are already full', 'Put the scuba tanks on first', 'Tanks refilled: %s', 'Out of air! You need a new cylinder', 'Air left: %s')}
+KEYS = [f'item.{NS}.diving_goggles', f'item.{NS}.scuba_tank', f'item.{NS}.air_cylinder', f'tooltip.{NS}.air'] + [f'message.{NS}.{k}' for k in ('tanks_full', 'wear_tanks', 'refilled', 'tanks_empty', 'air_left')]
+for n in ('diving_goggles', 'scuba_tank', 'air_cylinder'):
+    write(f'{A}/models/item/{n}.json', {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/{n}"}})
+for lang, names in DIVING.items():
+    p = f'{A}/lang/{lang}.json'; t = json.load(open(p)); t.update(dict(zip(KEYS, names))); write(p, t)
+
 # ---- clockwork dog, lines, tunes ----
 g = {'__name__': 'gen'}; exec(compile(src.replace("export(dwarf(),dwarf_anims()); export(kobold(),kobold_anims())\n", "export(mech_dog(),mech_dog_anims())\n"), 'gen', 'exec'), g)
 write(f'{A}/models/item/mech_dog_spawn_egg.json', {"parent": "minecraft:item/template_spawn_egg"})
@@ -242,6 +290,9 @@ def save(s, path, mobs=()):
     blocks = [{'pos': list(p), 'state': state(*v)} for p, v in s.v.items()]
     if inside: blocks += [{'pos': list(p), 'state': state('air', {})} for p in inside if p not in s.v]
     elif not getattr(s, 'no_air', False): blocks += [{'pos': [x, y, z], 'state': state('air', {})} for x in range(size[0]) for y in range(size[1]) for z in range(size[2]) if (x, y, z) not in s.v]
+    for b in blocks:
+        table = getattr(s, 'loot', {}).get(tuple(b['pos']))
+        if table: b['nbt'] = {'id': 'minecraft:' + s.v[tuple(b['pos'])][0], 'LootTable': f'{NS}:chests/{table}'}
     ents = [mob_entry(*m) for m in mobs]
     t, d = st.T({'DataVersion': 3465, 'size': size, 'palette': pal, 'blocks': blocks, 'entities': ents})
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -261,8 +312,37 @@ def stand(s, who, wanted, y):
                 out.append((who, x, y, z)); used.add((x, z)); break
     return out
 
+LOOT_WET = ('water',)
+def add_loot(s, table, count, seed=5):
+    """give some barrels and chests of a building loot, putting out more chests where there are too few"""
+    rnd = random.Random(seed); s.loot = {}
+    def apart(p): return all(math.dist(p, q) > 7 for q in s.loot)
+    have = sorted(p for p, (b, _) in s.v.items() if b in ('barrel', 'chest')); rnd.shuffle(have)
+    for p in have:
+        if len(s.loot) < (count + 1) // 2 and apart(p): s.loot[p] = table
+    wet = any(b == 'water' for b, _ in s.v.values())
+    def free(p): return s.v.get(p, ('water' if wet else 'air',))[0] == ('water' if wet else 'air')
+    def solid(p): return s.v.get(p, ('air',))[0].endswith(('planks', 'bricks', 'stone', 'deepslate', 'tuff', 'andesite', 'sand', 'gravel', 'prismarine', 'wood', 'tiles', 'terracotta', 'blackstone', 'basalt'))
+    xs, ys, zs = (max(p[i] for p in s.v) for i in range(3))
+    spots = []
+    for (x, y, z) in sorted(s.v):
+        p = (x, y + 1, z)
+        if not (4 < x < xs - 4 and 4 < z < zs - 4 and y + 1 < ys - 3 and solid((x, y, z)) and free(p) and free((x, y + 2, z))): continue
+        near = [(x + 1, y + 1, z), (x - 1, y + 1, z), (x, y + 1, z + 1), (x, y + 1, z - 1)]
+        roofed = any(not free((x, y + k, z)) for k in range(3, 14))
+        if roofed and any(solid(q) for q in near) and sum(free(q) for q in near) >= 2: spots.append(p)
+    rnd.shuffle(spots)
+    for p in spots:
+        if len(s.loot) >= count: break
+        if apart(p):
+            s.v[p] = ('chest', {'facing': rnd.choice(('north', 'south', 'east', 'west')), **({'waterlogged': 'true'} if wet else {})})
+            s.loot[p] = table
+    print('  loot', table, len(s.loot))
+
 def village(name, s, mobs):
     mech(s)
+    if name.startswith('dwarf'): add_loot(s, 'dwarf', 8)
+    else: add_loot(s, 'kobold', 7)
     print(name, save(s, f'{D}/structures/{name}.nbt', mobs), 'mobs', len(mobs))
     write(f'{D}/worldgen/template_pool/{name}.json', {"fallback": "minecraft:empty", "elements": [{"weight": 1, "element": {
         "element_type": "minecraft:single_pool_element", "location": f"{NS}:{name}", "processors": "minecraft:empty", "projection": "rigid"}}]})
@@ -322,6 +402,7 @@ village('kobold_village', caves, caves.mobs)
 import triton_sea
 # type 1: ruins that stand on the sea floor (no air in the template, the sea stays around them)
 ruins = triton_sea.ruins()
+add_loot(ruins, 'triton_ruins', 6)
 print('triton_ruins', save(ruins, f'{D}/structures/triton_ruins.nbt', ruins.mobs))
 write(f'{D}/worldgen/template_pool/triton_ruins.json', {"fallback": "minecraft:empty", "elements": [{"weight": 1, "element": {
     "element_type": "minecraft:single_pool_element", "location": f"{NS}:triton_ruins", "processors": "minecraft:empty", "projection": "rigid"}}]})
@@ -330,6 +411,7 @@ write(f'{D}/worldgen/structure/triton_ruins.json', {"type": "minecraft:jigsaw", 
     "start_height": {"absolute": -2}, "project_start_to_heightmap": "OCEAN_FLOOR_WG", "max_distance_from_center": 80, "use_expansion_hack": False})
 # type 2: the grotto behind a siphon; where it goes is decided in GrottoStructure.java
 grotto = triton_sea.grotto(); triton_sea.check(grotto)
+add_loot(grotto, 'triton_grotto', 8)
 print('triton_grotto', save(grotto, f'{D}/structures/triton_grotto.nbt', grotto.mobs))
 write(f'{D}/worldgen/structure/triton_grotto.json', {"type": f"{NS}:grotto", "biomes": "#minecraft:is_overworld", "step": "underground_structures",
     "spawn_overrides": {}, "terrain_adaptation": "none"})

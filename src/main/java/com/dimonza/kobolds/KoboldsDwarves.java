@@ -114,6 +114,7 @@ public class KoboldsDwarves implements ModInitializer {
         registerTritons();
         FabricDefaultAttributeRegistry.register(MECH_DOG, com.dimonza.kobolds.entity.MechDogEntity.createDogAttributes());
         com.dimonza.kobolds.village.VillageLife.register();
+        com.dimonza.kobolds.item.DivingGear.register();
         com.dimonza.kobolds.world.ModStructures.register();
         Registry.register(Registries.ITEM_GROUP, id("main"), FabricItemGroup.builder()
                 .icon(() -> new ItemStack(COPPER_GEAR))
@@ -125,6 +126,9 @@ public class KoboldsDwarves implements ModInitializer {
                     entries.add(BLUNDERBUSS);
                     TRITON_EGGS.forEach(entries::add);
                     entries.add(MECH_DOG_EGG);
+                    entries.add(com.dimonza.kobolds.item.DivingGear.GOGGLES);
+                    entries.add(com.dimonza.kobolds.item.DivingGear.SCUBA);
+                    entries.add(com.dimonza.kobolds.item.DivingGear.CYLINDER);
                     entries.add(COPPER_GEAR);
                     entries.add(IRON_GEAR);
                     entries.add(OXIDIZED_GEAR);
