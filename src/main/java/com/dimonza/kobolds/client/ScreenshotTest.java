@@ -80,6 +80,7 @@ public final class ScreenshotTest {
             {"hobbit_tunnel", "effect give @a minecraft:night_vision 600 0 true", "@kd_hobbit_tunnel.txt"},
             // hobbits in their chairs, a mouse at their feet; then the music starts
             {"hobbit_smoke", "effect clear @a",
+                    "forceload add -16 -16 16 16", "tp @a 0 250.6 -3.2 0 14",
                     "fill -10 250 -10 10 250 10 minecraft:spruce_planks",
                     "fill -8 251 4 8 255 4 minecraft:stripped_oak_wood",
                     "setblock 4 251 2 kobolds_dwarves:hobbit_door[color=green,facing=north]",
