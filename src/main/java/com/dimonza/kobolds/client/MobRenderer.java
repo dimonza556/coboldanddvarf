@@ -1,6 +1,7 @@
 package com.dimonza.kobolds.client;
 
 import com.dimonza.kobolds.KoboldsDwarves;
+import com.dimonza.kobolds.entity.HobbitEntity;
 import com.dimonza.kobolds.entity.Speaker;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRendererFactory;
@@ -24,6 +25,10 @@ public class MobRenderer<T extends LivingEntity & GeoEntity> extends GeoEntityRe
         // children are small and have no beards yet
         getGeoModel().getBone("beard").ifPresent(bone -> bone.setHidden(entity.isBaby()));
         getGeoModel().getBone("whiskers").ifPresent(bone -> bone.setHidden(entity.isBaby()));
+        if (entity instanceof HobbitEntity hobbit) {
+            getGeoModel().getBone("hat").ifPresent(bone -> bone.setHidden(!hobbit.isMouser()));
+            getGeoModel().getBone("cigar").ifPresent(bone -> bone.setHidden(hobbit.activity() != HobbitEntity.POSE_SMOKE));
+        }
         matrices.push();
         if (entity.isBaby()) matrices.scale(0.55f, 0.55f, 0.55f);
         super.render(entity, entityYaw, partialTick, matrices, buffers, light);

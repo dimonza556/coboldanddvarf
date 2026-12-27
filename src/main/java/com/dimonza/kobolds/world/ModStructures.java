@@ -12,6 +12,17 @@ public final class ModStructures {
     public static final StructurePieceType GROTTO_PIECE =
             Registry.register(Registries.STRUCTURE_PIECE, KoboldsDwarves.id("grotto"), (StructurePieceType.ManagerAware) GrottoPiece::new);
 
+    public static final StructureType<BuriedStructure> BURIED_TYPE =
+            Registry.register(Registries.STRUCTURE_TYPE, KoboldsDwarves.id("buried"), () -> BuriedStructure.CODEC);
+    public static final StructurePieceType BURIED_PIECE =
+            Registry.register(Registries.STRUCTURE_PIECE, KoboldsDwarves.id("buried"), (StructurePieceType.ManagerAware) BuriedPiece::new);
+    public static final StructureType<HobbitStructure> HOBBIT_TYPE =
+            Registry.register(Registries.STRUCTURE_TYPE, KoboldsDwarves.id("hobbit_village"), () -> HobbitStructure.CODEC);
+    public static final StructurePieceType HOBBIT_HOUSE_PIECE =
+            Registry.register(Registries.STRUCTURE_PIECE, KoboldsDwarves.id("hobbit_house"), (StructurePieceType.ManagerAware) HobbitHousePiece::new);
+    public static final StructurePieceType TUNNEL_PIECE =
+            Registry.register(Registries.STRUCTURE_PIECE, KoboldsDwarves.id("hobbit_tunnel"), (StructurePieceType) (context, nbt) -> new TunnelPiece(nbt));
+
     public static void register() {
     }
 }

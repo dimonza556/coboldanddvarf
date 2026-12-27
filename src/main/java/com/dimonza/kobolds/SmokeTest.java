@@ -14,6 +14,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.dimonza.kobolds.world.GrottoPiece;
+import com.dimonza.kobolds.world.HobbitHousePiece;
+import com.dimonza.kobolds.world.TunnelPiece;
 import com.mojang.datafixers.util.Pair;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.block.Blocks;
@@ -34,7 +36,8 @@ import java.util.Optional;
 public final class SmokeTest {
     private static final Logger LOG = LoggerFactory.getLogger("KD-SMOKE");
     private static final String[] STRUCTURES = {"dwarf_house", "dwarf_forge", "dwarf_tower", "kobold_den", "kobold_shrine", "kobold_tower",
-            "dwarf_village_iron", "dwarf_village_diamond", "dwarf_village_emerald", "kobold_village", "triton_ruins", "triton_grotto"};
+            "dwarf_village_iron", "dwarf_village_diamond", "dwarf_village_emerald", "kobold_village", "triton_ruins", "triton_grotto",
+            "hobbit_house_0", "hobbit_house_1"};
     private static int ticks = -1;
 
     public static void register() {
@@ -71,6 +74,8 @@ public final class SmokeTest {
         }
         natural(world, "triton_ruins");
         natural(world, "triton_grotto");
+        natural(world, "hobbit_village");
+        natural(world, "kobold_village");
         world.setTimeOfDay(13000);      // evening: villagers should gather at their bells
         ticks = 0;
     }
@@ -121,6 +126,10 @@ public final class SmokeTest {
             return;
         }
         BlockBox box = start.getBoundingBox();
+        if (name.equals("hobbit_village")) {
+            hobbitViews(start);
+            return;
+        }
         String view;
         if (start.getChildren().get(0) instanceof GrottoPiece piece) {
             BlockPos eye = piece.toWorld(new BlockPos(28, 14, 49));
@@ -142,6 +151,40 @@ public final class SmokeTest {
         }
     }
 
+    private static void hobbitViews(StructureStart start) {
+        int houses = 0;
+        for (var child : start.getChildren()) {
+            if (child instanceof HobbitHousePiece house) {
+                if (houses++ > 0) continue;
+                float turn = switch (house.templateRotation()) {
+                    case NONE -> 0;
+                    case CLOCKWISE_90 -> 90;
+                    case CLOCKWISE_180 -> 180;
+                    case COUNTERCLOCKWISE_90 -> -90;
+                };
+                view("hobbit_door", at(house.toWorld(new BlockPos(6, 3, 17))) + (180 + turn) + " 14");
+                view("hobbit_inside", at(house.toWorld(new BlockPos(8, 2, 8))) + (141 + turn) + " 22");
+            } else if (child instanceof TunnelPiece tunnel) {
+                view("hobbit_tunnel", tunnel.view());
+            }
+        }
+        BlockBox box = start.getBoundingBox();
+        view("hobbit_village", "tp @a " + box.getCenter().getX() + " " + (box.getMaxY() + 22) + " " + (box.getMinZ() - 6) + " 0 40");
+        LOG.info("OK natural hobbit_village houses={} box={}", houses, box);
+    }
+
+    private static String at(BlockPos p) {
+        return "tp @a " + (p.getX() + 0.5) + " " + p.getY() + " " + (p.getZ() + 0.5) + " ";
+    }
+
+    private static void view(String name, String command) {
+        try {
+            Files.writeString(FabricLoader.getInstance().getGameDir().resolve("kd_" + name + ".txt"), command);
+        } catch (IOException e) {
+            LOG.error("FAIL cannot write view", e);
+        }
+    }
+
     private static void tick(MinecraftServer server) {
         if (ticks < 0) return;
         if (++ticks == 60) {
@@ -151,7 +194,11 @@ public final class SmokeTest {
         if (ticks < 300) return;
         ticks = -1;
         ServerWorld world = server.getOverworld();
-        Box all = new Box(-50, -64, -50, 1200, 40, 100);
+        Box all = new Box(-50, -64, -50, 1500, 40, 100);
+        LOG.info("OK burrows: hobbits={} mice={} chairs={}",
+                world.getEntitiesByClass(com.dimonza.kobolds.entity.HobbitEntity.class, all, e -> true).size(),
+                world.getEntitiesByClass(com.dimonza.kobolds.entity.MouseEntity.class, all, e -> true).size(),
+                world.getEntitiesByClass(com.dimonza.kobolds.entity.RockingChairEntity.class, all, e -> true).size());
         LOG.info("OK alive dwarves={} kobolds={}",
                 world.getEntitiesByClass(DwarfEntity.class, all, e -> true).size(),
                 world.getEntitiesByClass(KoboldEntity.class, all, e -> true).size());

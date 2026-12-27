@@ -1,0 +1,7 @@
+{
+ "type": "kobolds_dwarves:hobbit_village",
+ "biomes": "#kobolds_dwarves:has_structure/hobbit_village",
+ "step": "top_layer_modification",
+ "spawn_overrides": {},
+ "terrain_adaptation": "none"
+}

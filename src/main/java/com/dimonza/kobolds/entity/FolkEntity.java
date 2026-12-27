@@ -1,6 +1,11 @@
 package com.dimonza.kobolds.entity;
 
 import com.dimonza.kobolds.KoboldsDwarves;
+import com.dimonza.kobolds.village.VillageLife;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.ShapeContext;
+import net.minecraft.state.property.Properties;
+import net.minecraft.util.math.Box;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
@@ -40,7 +45,7 @@ import java.util.UUID;
  * routine, gossip, celebrate, follow friends on adventures and patch up their village after explosions.
  */
 public abstract class FolkEntity extends MerchantEntity implements GeoEntity, Speaker {
-    public static final int POSE_NONE = 0, POSE_SIT = 1, POSE_DANCE = 2;
+    public static final int POSE_NONE = 0, POSE_SIT = 1, POSE_DANCE = 2, POSE_SMOKE = 3;
     private static final TrackedData<String> SPEECH = DataTracker.registerData(FolkEntity.class, TrackedDataHandlerRegistry.STRING);
     private static final TrackedData<Integer> ACTIVITY = DataTracker.registerData(FolkEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final int FRIEND = 30;
@@ -270,6 +275,7 @@ public abstract class FolkEntity extends MerchantEntity implements GeoEntity, Sp
             liveTheHour();
         }
         repair();
+        if (age % 20 == 7 && !hasVehicle() && isInsideWall()) climbOut();
     }
 
     private void findPlaces() {
@@ -474,15 +480,60 @@ public abstract class FolkEntity extends MerchantEntity implements GeoEntity, Sp
         }
         patience = 0;
         repairs.poll();
-        net.minecraft.block.BlockState current = getWorld().getBlockState(pos);
+        BlockState current = getWorld().getBlockState(pos);
         if (!current.isAir() && !(current.getBlock() instanceof net.minecraft.block.FluidBlock)) return;
-        net.minecraft.block.BlockState state = Block.getStateFromRawId((int) next[1]);
+        BlockState state = Block.getStateFromRawId((int) next[1]);
+        if (!VillageLife.worthRebuilding(state)) return;                  // never put the dynamite back
+        if (state.contains(Properties.WATERLOGGED)) state = state.with(Properties.WATERLOGGED, false);
+        if (inTheWay(state, pos) || !state.canPlaceAt(getWorld(), pos)) {
+            // somebody is standing there (or the support is not back yet): try again later
+            long tries = next.length > 2 ? next[2] + 1 : 1;
+            if (tries < 40) repairs.add(new long[]{next[0], next[1], tries});
+            if (++blocked >= 6 && isBelow(pos)) {
+                blocked = 0;
+                climbOut();
+            }
+            return;
+        }
+        blocked = 0;
         getWorld().setBlockState(pos, state);
         getLookControl().lookAt(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
         workSwing();
         playSound(state.getSoundGroup().getPlaceSound(), 1, 1);
         if (speechTicks == 0 && random.nextInt(8) == 0) say("repair");
     }
+
+    /** would this block end up inside somebody, or roof somebody over who is still down in the hole? */
+    private boolean inTheWay(BlockState state, BlockPos pos) {
+        if (state.getCollisionShape(getWorld(), pos).isEmpty()) return false;
+        if (!getWorld().canPlace(state, pos, ShapeContext.absent())) return true;
+        Box below = new Box(pos.getX(), pos.getY() - 3, pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1);
+        return !getWorld().getEntitiesByClass(LivingEntity.class, below, LivingEntity::isAlive).isEmpty();
+    }
+
+    private boolean isBelow(BlockPos pos) {
+        return getY() <= pos.getY() && Math.abs(getX() - pos.getX() - 0.5) < 1 && Math.abs(getZ() - pos.getZ() - 0.5) < 1;
+    }
+
+    /** out of a crater or out of a wall: up to the nearest free floor */
+    private void climbOut() {
+        for (int up = 1; up <= 12; up++) {
+            for (int r = 0; r <= 3; r++) {
+                for (int dx = -r; dx <= r; dx++) {
+                    for (int dz = -r; dz <= r; dz++) {
+                        BlockPos p = getBlockPos().add(dx, up, dz);
+                        if (!getWorld().getBlockState(p.down()).isSolidBlock(getWorld(), p.down())) continue;
+                        if (!getWorld().isSpaceEmpty(this, getBoundingBox().offset(p.getX() + 0.5 - getX(), p.getY() - getY(), p.getZ() + 0.5 - getZ()))) continue;
+                        refreshPositionAndAngles(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, getYaw(), getPitch());
+                        getNavigation().stop();
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
+    private int blocked;
 
     private int patience;
 

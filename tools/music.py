@@ -70,5 +70,14 @@ def reef(path):
             for k, m in enumerate((root, root + 7, root + 12)): add(t, i * q + k * .12, flute(m, 4 * q, .12))
     save(t, path)
 
+def squeak(path, chirps, base):
+    out = np.zeros(int(R * .5))
+    for k in range(chirps):
+        t = np.arange(int(R * .07)) / R
+        f = base + 1400 * np.sin(np.pi * t / .07) + 250 * k
+        add(out, .02 + k * .11, np.sin(2 * np.pi * np.cumsum(f) / R) * np.sin(np.pi * t / .07) ** 2 * (1 - .15 * k))
+    save(out, path)
+
 def build(folder):
+    squeak(f'{folder}/squeak1.ogg', 2, 3600); squeak(f'{folder}/squeak2.ogg', 3, 4100); squeak(f'{folder}/squeak3.ogg', 1, 3900)
     tavern(f'{folder}/tavern.ogg'); reef(f'{folder}/reef.ogg')

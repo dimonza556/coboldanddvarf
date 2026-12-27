@@ -14,5 +14,13 @@
     "stream": true
    }
   ]
+ },
+ "entity.mouse.squeak": {
+  "subtitle": "subtitles.kobolds_dwarves.mouse",
+  "sounds": [
+   "kobolds_dwarves:squeak1",
+   "kobolds_dwarves:squeak2",
+   "kobolds_dwarves:squeak3"
+  ]
  }
 }

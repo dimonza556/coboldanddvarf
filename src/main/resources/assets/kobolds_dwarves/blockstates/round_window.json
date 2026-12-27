@@ -1,0 +1,68 @@
+{
+ "variants": {
+  "color=green,facing=south": {
+   "model": "kobolds_dwarves:block/round_window_green",
+   "y": 0
+  },
+  "color=green,facing=west": {
+   "model": "kobolds_dwarves:block/round_window_green",
+   "y": 90
+  },
+  "color=green,facing=north": {
+   "model": "kobolds_dwarves:block/round_window_green",
+   "y": 180
+  },
+  "color=green,facing=east": {
+   "model": "kobolds_dwarves:block/round_window_green",
+   "y": 270
+  },
+  "color=blue,facing=south": {
+   "model": "kobolds_dwarves:block/round_window_blue",
+   "y": 0
+  },
+  "color=blue,facing=west": {
+   "model": "kobolds_dwarves:block/round_window_blue",
+   "y": 90
+  },
+  "color=blue,facing=north": {
+   "model": "kobolds_dwarves:block/round_window_blue",
+   "y": 180
+  },
+  "color=blue,facing=east": {
+   "model": "kobolds_dwarves:block/round_window_blue",
+   "y": 270
+  },
+  "color=red,facing=south": {
+   "model": "kobolds_dwarves:block/round_window_red",
+   "y": 0
+  },
+  "color=red,facing=west": {
+   "model": "kobolds_dwarves:block/round_window_red",
+   "y": 90
+  },
+  "color=red,facing=north": {
+   "model": "kobolds_dwarves:block/round_window_red",
+   "y": 180
+  },
+  "color=red,facing=east": {
+   "model": "kobolds_dwarves:block/round_window_red",
+   "y": 270
+  },
+  "color=yellow,facing=south": {
+   "model": "kobolds_dwarves:block/round_window_yellow",
+   "y": 0
+  },
+  "color=yellow,facing=west": {
+   "model": "kobolds_dwarves:block/round_window_yellow",
+   "y": 90
+  },
+  "color=yellow,facing=north": {
+   "model": "kobolds_dwarves:block/round_window_yellow",
+   "y": 180
+  },
+  "color=yellow,facing=east": {
+   "model": "kobolds_dwarves:block/round_window_yellow",
+   "y": 270
+  }
+ }
+}

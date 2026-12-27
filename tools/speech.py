@@ -29,6 +29,14 @@ RU = {
  'repair': ['Сейчас всё починим.', 'Был дом, будет дом.', 'Кто это тут взрывает?', 'Камень к камню.'],
  'angry': ['Эй! За что?!', 'Уходи.', 'Так друзья не делают.', 'Я это запомню.'],
  'kobold.taunt': ['Чужак! Вон!', 'Ш-ш-ш! Наше золото!', 'Иди сюда, мягкокожий.', 'Кристаллы не отдадим!'],
+ 'hobbit.greet': ['Ой, гости! Пригнись!', 'Заходи на чай.', 'Второй завтрак будешь?', 'Здравствуй, долговязый!'],
+ 'hobbit.friend': ['Друг пришёл! Ставлю чайник.', 'Для тебя есть пирог!', 'Садись в кресло, отдохни.', 'А мы тебя вспоминали.'],
+ 'hobbit.chat': ['Тыквы нынче уродились!', 'Ты видел мой табак?', 'Кто съел весь сыр?', 'Дождик будет, колени чую.'],
+ 'hobbit.reply': ['Ещё бы, с меня ростом!', 'На каминной полке, растяпа.', 'Мышонок. Точно мышонок.', 'Значит, сидим дома и едим.'],
+ 'hobbit.work': ['Щепотка тмина...', 'Пирог почти готов.', 'Где моя ложка?', 'Тесто подошло!'],
+ 'smoke': ['Эх, хороша сигара...', 'Пуф... пуф...', 'Вот это жизнь.', 'Смотри, колечко!'],
+ 'music': ['О, моя любимая!', 'Ноги сами пляшут!', 'Громче!', 'Эх, раз-два!'],
+ 'mouse.keeper': ['Мышата! Ручные, умные!', 'Хочешь мышонка?', 'Он любит сыр и тебя.', 'Береги его, он маленький.'],
 }
 EN = {
  'dwarf.greet': ['Well met, traveller!', 'Come in, come in.', 'Beard in order? Good!', 'Oh, a guest!'],
@@ -60,6 +68,14 @@ EN = {
  'repair': ['We will fix this.', 'It was a house and will be again.', 'Who is blowing things up?', 'Stone on stone.'],
  'angry': ['Hey! Why?!', 'Go away.', 'Friends do not do that.', 'I will remember this.'],
  'kobold.taunt': ['Stranger! Out!', 'Hsss! Our gold!', 'Come here, softskin.', 'The crystals are ours!'],
+ 'hobbit.greet': ['Oh, a guest! Mind your head!', 'Come in for tea.', 'Second breakfast?', 'Hello, long legs!'],
+ 'hobbit.friend': ['A friend! Kettle on.', 'I baked you a pie!', 'Take the chair, rest.', 'We were just talking of you.'],
+ 'hobbit.chat': ['Fine pumpkins this year!', 'Seen my tobacco?', 'Who ate all the cheese?', 'Rain is coming, my knees say.'],
+ 'hobbit.reply': ['Big as me, they are!', 'On the mantel, silly.', 'The mouse. Surely the mouse.', 'Then we stay in and eat.'],
+ 'hobbit.work': ['A pinch of caraway...', 'Pie is nearly done.', 'Where is my spoon?', 'The dough has risen!'],
+ 'smoke': ['Ahh, a fine cigar...', 'Puff... puff...', 'This is the life.', 'Look, a smoke ring!'],
+ 'music': ['Oh, my favourite!', 'My feet go by themselves!', 'Louder!', 'One, two, hop!'],
+ 'mouse.keeper': ['Mice! Tame and clever!', 'Want a little mouse?', 'He likes cheese and you.', 'Take care, he is small.'],
 }
 assert RU.keys() == EN.keys() and all(len(v) == 4 for d in (RU, EN) for v in d.values())
 EXTRA = {

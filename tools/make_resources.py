@@ -241,7 +241,8 @@ for lang, table in (('ru_ru', speech.RU), ('en_us', speech.EN)):
         for i, line in enumerate(lines): t[f'speech.{NS}.{group}.{i}'] = line
     write(p, t)
 music.build(f'{A}/sounds')
-write(f'{A}/sounds.json', {f'music.{n}': {"sounds": [{"name": f"{NS}:{n}", "stream": True}]} for n in ('tavern', 'reef')})
+write(f'{A}/sounds.json', {**{f'music.{n}': {"sounds": [{"name": f"{NS}:{n}", "stream": True}]} for n in ('tavern', 'reef')},
+    'entity.mouse.squeak': {"subtitle": f"subtitles.{NS}.mouse", "sounds": [f"{NS}:squeak1", f"{NS}:squeak2", f"{NS}:squeak3"]}})
 
 # ---- structures and world generation ----
 import structures as st
@@ -263,8 +264,8 @@ def mech(s):
         s.v[pos] = (f'{NS}:{kind}', {'facing': 'north' if g['axis'] == 'z' else 'west', 'size': str(g['r'])})
     s.gears = []
 
-def mob_entry(who, x, y, z):
-    nbt = {'PersistenceRequired': 1}
+def mob_entry(who, x, y, z, extra=None):
+    nbt = {'PersistenceRequired': 1, **(extra or {})}
     if who.endswith('_child'):
         who = who[:-6]; nbt['Age'] = -1000000000
     if who == 'pet_fish':
@@ -344,12 +345,17 @@ def village(name, s, mobs):
     if name.startswith('dwarf'): add_loot(s, 'dwarf', 8)
     else: add_loot(s, 'kobold', 7)
     print(name, save(s, f'{D}/structures/{name}.nbt', mobs), 'mobs', len(mobs))
-    write(f'{D}/worldgen/template_pool/{name}.json', {"fallback": "minecraft:empty", "elements": [{"weight": 1, "element": {
-        "element_type": "minecraft:single_pool_element", "location": f"{NS}:{name}", "processors": "minecraft:empty", "projection": "rigid"}}]})
-    write(f'{D}/worldgen/structure/{name}.json', {"type": "minecraft:jigsaw", "biomes": "#minecraft:is_overworld", "step": "underground_structures",
-        "spawn_overrides": {}, "terrain_adaptation": "none", "start_pool": f"{NS}:{name}", "size": 1,
-        "start_height": {"type": "minecraft:uniform", "min_inclusive": {"absolute": -48}, "max_inclusive": {"absolute": -8}},
-        "max_distance_from_center": 80, "use_expansion_hack": False})
+    write(f'{D}/worldgen/structure/{name}.json', {"type": f"{NS}:buried", "biomes": "#minecraft:is_overworld", "step": "top_layer_modification",
+        "spawn_overrides": {}, "terrain_adaptation": "none", "template": f"{NS}:{name}"})
+    if os.path.exists(f'{D}/worldgen/template_pool/{name}.json'): os.remove(f'{D}/worldgen/template_pool/{name}.json')
+
+def seal(s):
+    """nothing of the world may look into the open air of a village: every neighbour of an air cell is defined"""
+    added = 0
+    for x, y, z in list(s.inside):
+        for q in ((x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y - 1, z), (x, y, z + 1), (x, y, z - 1)):
+            if min(q) >= 0 and q not in s.v and q not in s.inside: s.v[q] = ('deepslate', {}); added += 1
+    print('  sealed', added)
 
 TUNNEL = 16
 def add_tunnels(village):
@@ -395,8 +401,10 @@ for kind in ('iron', 'diamond', 'emerald'):
     mobs += stand(s, 'mech_dog', [(TUNNEL + 24, TUNNEL + 12), (TUNNEL + 13, TUNNEL + 23)], V['DEPTH'] + 1)
     # a drill waits in a side tunnel; it removes itself if no kobolds live nearby
     mobs += [('dwarf_drill', 6, V['DEPTH'] + 1, TUNNEL + 8), ('dwarf_drill', TUNNEL * 2 + V['W'] - 6, V['DEPTH'] + 1, TUNNEL + 8)]
+    seal(s)
     village(f'dwarf_village_{kind}', s, mobs)
 caves = kobold_caves.build(); kobold_caves.check(caves)
+seal(caves)
 village('kobold_village', caves, caves.mobs)
 
 import triton_sea
@@ -422,4 +430,5 @@ write(f'{D}/worldgen/structure_set/dwarf_villages.json', {"structures": [{"struc
 write(f'{D}/worldgen/structure_set/kobold_villages.json', {"structures": [{"structure": f"{NS}:kobold_village", "weight": 1}], "placement": placement(51973021)})
 write(f'{D}/worldgen/structure_set/triton_ruins.json', {"structures": [{"structure": f"{NS}:triton_ruins", "weight": 1}], "placement": {**placement(33017759), "spacing": 24, "separation": 8}})
 write(f'{D}/worldgen/structure_set/triton_grottos.json', {"structures": [{"structure": f"{NS}:triton_grotto", "weight": 1}], "placement": {**placement(60221413), "spacing": 16, "separation": 6}})
+exec(compile(open(f'{HERE}/hobbits.py').read(), 'hobbits', 'exec'))
 shutil.rmtree(TMP)

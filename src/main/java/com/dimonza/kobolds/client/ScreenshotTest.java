@@ -73,6 +73,24 @@ public final class ScreenshotTest {
             {"triton_grotto", "tp @a 1128 -27 49 0 14"},
             {"natural_ruins", "@kd_triton_ruins.txt"},
             {"natural_grotto", "@kd_triton_grotto.txt"},
+            {"natural_kobold", "@kd_kobold_village.txt"},
+            {"hobbit_village", "effect clear @a", "@kd_hobbit_village.txt"},
+            {"hobbit_door", "@kd_hobbit_door.txt"},
+            {"hobbit_inside", "@kd_hobbit_inside.txt"},
+            {"hobbit_tunnel", "effect give @a minecraft:night_vision 600 0 true", "@kd_hobbit_tunnel.txt"},
+            // hobbits in their chairs, a mouse at their feet; then the music starts
+            {"hobbit_smoke", "effect clear @a",
+                    "fill -10 250 -10 10 250 10 minecraft:spruce_planks",
+                    "fill -8 251 4 8 255 4 minecraft:stripped_oak_wood",
+                    "setblock 4 251 2 kobolds_dwarves:hobbit_door[color=green,facing=north]",
+                    "setblock -4 252 2 kobolds_dwarves:round_window[color=blue,facing=north]",
+                    "summon kobolds_dwarves:rocking_chair 1.2 251 0.5 {Rotation:[150f,0f],Passengers:[{id:\"kobolds_dwarves:hobbit\",PersistenceRequired:1b}]}",
+                    "summon kobolds_dwarves:rocking_chair -1.2 251 0.5 {Rotation:[210f,0f],Passengers:[{id:\"kobolds_dwarves:hobbit\",PersistenceRequired:1b,Mouser:1b}]}",
+                    "summon kobolds_dwarves:pet_mouse 0 251 -0.6 {NoAI:1b,Rotation:[120f,0f]}",
+                    "tp @a 0 250.6 -3.2 0 14"},
+            {"hobbit_dance",
+                    "setblock 0 251 2 minecraft:jukebox[has_record=true]{RecordItem:{id:\"minecraft:music_disc_cat\",Count:1b},IsPlaying:1b}",
+                    "tp @a 0 250.8 -3.8 0 14"},
     };
 
     public static void register() {

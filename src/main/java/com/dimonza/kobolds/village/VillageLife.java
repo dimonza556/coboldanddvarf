@@ -4,6 +4,8 @@ import com.dimonza.kobolds.entity.FolkEntity;
 import com.dimonza.kobolds.entity.KoboldEntity;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityCombatEvents;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -27,6 +29,11 @@ public final class VillageLife {
         });
     }
 
+    /** nobody puts back what only does harm */
+    public static boolean worthRebuilding(BlockState state) {
+        return !state.isOf(Blocks.TNT) && !state.isIn(BlockTags.FIRE) && !state.isOf(Blocks.LAVA) && !state.isOf(Blocks.WATER);
+    }
+
     /** called just before an explosion removes its blocks */
     public static void beforeExplosion(World world, List<BlockPos> blocks) {
         if (!(world instanceof ServerWorld server) || blocks.isEmpty()) return;
@@ -37,7 +44,7 @@ public final class VillageLife {
         int next = 0;
         for (BlockPos pos : sorted) {
             BlockState state = server.getBlockState(pos);
-            if (state.isAir() || state.hasBlockEntity() || !state.getFluidState().isEmpty()) continue;
+            if (state.isAir() || state.hasBlockEntity() || state.getBlock() instanceof net.minecraft.block.FluidBlock || !worthRebuilding(state)) continue;
             folk.get(next++ / 40 % folk.size()).rememberDamage(pos, net.minecraft.block.Block.getRawIdFromState(state));
         }
     }
