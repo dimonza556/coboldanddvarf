@@ -73,10 +73,10 @@ public class HobbitStructure extends Structure {
 
         Random random = context.random();
         List<HobbitHousePiece> houses = new ArrayList<>();
-        List<LandscapePiece> land = new ArrayList<>();
+        List<LandscapePiece.Plot> land = new ArrayList<>();
         List<BlockBox> taken = new ArrayList<>();
         List<BlockPos> gates = new ArrayList<>();
-        land.add(new LandscapePiece(floor, greenBox, null));
+        land.add(new LandscapePiece.Plot(floor, greenBox, null));
         double start = random.nextDouble() * Math.PI * 2;
         for (int attempt = 0; attempt < 120 && houses.size() < 6; attempt++) {
             double angle = start + attempt * 2.4 + random.nextDouble() * 0.5;       // spread all the way round
@@ -97,18 +97,15 @@ public class HobbitStructure extends Structure {
             if (taken.stream().anyMatch(other -> other.intersectsXZ(box.getMinX() - 3, box.getMinZ() - 3, box.getMaxX() + 3, box.getMaxZ() + 3))) continue;
             houses.add(house);
             taken.add(box);
-            land.add(new LandscapePiece(ground, area(house, 0, 10, 12, 14), area(house, 0, 0, 12, 9)));
+            land.add(new LandscapePiece.Plot(ground, area(house, 0, 10, 12, 14), area(house, 0, 0, 12, 9)));
             gates.add(house.toWorld(new BlockPos(6, 1, 15)));
         }
         if (houses.size() < 3) return Optional.empty();
-        // every plot: the green, then each garden and the house behind it
-        List<BlockBox> plots = new ArrayList<>(taken);
-        plots.add(greenBox);
-        land.forEach(piece -> piece.spare(plots));
+        LandscapePiece shaped = LandscapePiece.of(land);
         List<BlockPos> trapdoors = houses.stream().map(h -> h.toWorld(HobbitHousePiece.TRAPDOOR)).toList();
         PathPiece paths = PathPiece.between(gates, centre, taken, greenBox, random);
         return Optional.of(new StructurePosition(new BlockPos(x, middle, z), collector -> {
-            land.forEach(collector::addPiece);              // the land first, the houses on it
+            collector.addPiece(shaped);                     // the land first, the houses on it
             houses.forEach(collector::addPiece);
             collector.addPiece(green);
             collector.addPiece(paths);
