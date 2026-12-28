@@ -154,7 +154,11 @@ public final class SmokeTest {
     private static void hobbitViews(StructureStart start) {
         int houses = 0;
         for (var child : start.getChildren()) {
-            if (child instanceof HobbitHousePiece house) {
+            if (child instanceof HobbitHousePiece green && green.isGreen()) {
+                BlockPos c = green.toWorld(new BlockPos(10, 1, 10));
+                view("hobbit_green", at(c.add(0, 7, -19)) + "0 20");
+                view("hobbit_village", "tp @a " + c.getX() + " " + (c.getY() + 30) + " " + (c.getZ() - 40) + " 0 38");
+            } else if (child instanceof HobbitHousePiece house) {
                 if (houses++ > 0) continue;
                 float turn = switch (house.templateRotation()) {
                     case NONE -> 0;
@@ -163,13 +167,13 @@ public final class SmokeTest {
                     case COUNTERCLOCKWISE_90 -> -90;
                 };
                 view("hobbit_door", at(house.toWorld(new BlockPos(6, 3, 17))) + (180 + turn) + " 14");
+                view("hobbit_facade", at(house.toWorld(new BlockPos(9, 4, 21))) + (163 + turn) + " 14");
                 view("hobbit_inside", at(house.toWorld(new BlockPos(8, 2, 8))) + (141 + turn) + " 22");
             } else if (child instanceof TunnelPiece tunnel) {
                 view("hobbit_tunnel", tunnel.view());
             }
         }
         BlockBox box = start.getBoundingBox();
-        view("hobbit_village", "tp @a " + box.getCenter().getX() + " " + (box.getMaxY() + 22) + " " + (box.getMinZ() - 6) + " 0 40");
         LOG.info("OK natural hobbit_village houses={} box={}", houses, box);
     }
 

@@ -23,6 +23,11 @@ public final class ModStructures {
     public static final StructurePieceType TUNNEL_PIECE =
             Registry.register(Registries.STRUCTURE_PIECE, KoboldsDwarves.id("hobbit_tunnel"), (StructurePieceType) (context, nbt) -> new TunnelPiece(nbt));
 
+    public static final StructurePieceType LANDSCAPE_PIECE =
+            Registry.register(Registries.STRUCTURE_PIECE, KoboldsDwarves.id("hobbit_land"), (StructurePieceType) (context, nbt) -> new LandscapePiece(nbt));
+    public static final StructurePieceType PATH_PIECE =
+            Registry.register(Registries.STRUCTURE_PIECE, KoboldsDwarves.id("hobbit_path"), (StructurePieceType) (context, nbt) -> new PathPiece(nbt));
+
     public static void register() {
     }
 }

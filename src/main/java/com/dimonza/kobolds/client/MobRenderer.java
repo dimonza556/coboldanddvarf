@@ -28,6 +28,11 @@ public class MobRenderer<T extends LivingEntity & GeoEntity> extends GeoEntityRe
         if (entity instanceof HobbitEntity hobbit) {
             getGeoModel().getBone("hat").ifPresent(bone -> bone.setHidden(!hobbit.isMouser()));
             getGeoModel().getBone("cigar").ifPresent(bone -> bone.setHidden(hobbit.activity() != HobbitEntity.POSE_SMOKE));
+            getGeoModel().getBone("oldbeard").ifPresent(bone -> bone.setHidden(!hobbit.isElder()));
+            getGeoModel().getBone("bun").ifPresent(bone -> bone.setHidden(!hobbit.isGranny()));
+            getGeoModel().getBone("shawl").ifPresent(bone -> bone.setHidden(!hobbit.isGranny()));
+            boolean onFoot = !hobbit.hasVehicle() && hobbit.activity() != HobbitEntity.POSE_SIT && hobbit.activity() != HobbitEntity.POSE_DANCE;
+            getGeoModel().getBone("cane").ifPresent(bone -> bone.setHidden(!hobbit.isOld() || !onFoot));
         }
         matrices.push();
         if (entity.isBaby()) matrices.scale(0.55f, 0.55f, 0.55f);

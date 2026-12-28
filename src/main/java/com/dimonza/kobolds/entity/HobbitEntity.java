@@ -49,6 +49,9 @@ import java.util.List;
 /** A homebody of the hills: trades food, smokes in the rocking chair, and cannot hear music without dancing. */
 public class HobbitEntity extends FolkEntity {
     private static final TrackedData<Boolean> MOUSER = DataTracker.registerData(HobbitEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final TrackedData<Integer> OLD = DataTracker.registerData(HobbitEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final RawAnimation OLD_IDLE = RawAnimation.begin().thenLoop("animation.hobbit.old_idle");
+    private static final RawAnimation OLD_WALK = RawAnimation.begin().thenLoop("animation.hobbit.old_walk");
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.hobbit.idle");
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("animation.hobbit.walk");
     private static final RawAnimation SIT = RawAnimation.begin().thenLoop("animation.hobbit.sit");
@@ -77,10 +80,23 @@ public class HobbitEntity extends FolkEntity {
         return dataTracker.get(MOUSER);
     }
 
+    public boolean isElder() {
+        return dataTracker.get(OLD) == 1;
+    }
+
+    public boolean isGranny() {
+        return dataTracker.get(OLD) == 2;
+    }
+
+    public boolean isOld() {
+        return dataTracker.get(OLD) != 0;
+    }
+
     @Override
     protected void initDataTracker() {
         super.initDataTracker();
         dataTracker.startTracking(MOUSER, false);
+        dataTracker.startTracking(OLD, 0);
     }
 
     @Override
@@ -111,6 +127,7 @@ public class HobbitEntity extends FolkEntity {
         if (!hasPositionTarget()) setPositionTarget(getBlockPos(), 12);      // never far from home
         if (age % 5 == 0) minDoor();
         if (age % 40 == 3) music = hearsMusic();
+        if (isOld() && speech().isEmpty() && random.nextInt(900) == 0) say("elder");
         if (music) {
             dance();
         } else if (getVehicle() instanceof RockingChairEntity seat) {
@@ -135,12 +152,12 @@ public class HobbitEntity extends FolkEntity {
     private void relax(RockingChairEntity seat) {
         if (!seated) {
             seated = true;
-            sitTicks = 600 + random.nextInt(900);
+            sitTicks = (600 + random.nextInt(900)) * (isOld() ? 3 : 1);
         }
         getNavigation().stop();
         setYaw(seat.getYaw());
         setBodyYaw(seat.getYaw());
-        boolean smoking = !isBaby() && !hasCustomer();
+        boolean smoking = !isBaby() && !isGranny() && !hasCustomer();
         pose(smoking ? POSE_SMOKE : POSE_SIT);
         if (smoking && age % 100 > 62 && age % 100 < 90 && age % 4 == 0 && getWorld() instanceof ServerWorld world) {
             double yaw = Math.toRadians(headYaw);
@@ -150,7 +167,7 @@ public class HobbitEntity extends FolkEntity {
         if (smoking && speech().isEmpty() && random.nextInt(500) == 0) say("smoke");
         if (--sitTicks <= 0 || getAttacker() != null && age - getLastAttackedTime() < 40) {
             stopRiding();
-            chairCooldown = 600 + random.nextInt(900);
+            chairCooldown = isOld() ? 100 + random.nextInt(200) : 600 + random.nextInt(900);
         }
     }
 
@@ -220,7 +237,10 @@ public class HobbitEntity extends FolkEntity {
     @Override
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         ActionResult result = super.interactMob(player, hand);
-        if (!getWorld().isClient && hand == Hand.MAIN_HAND && isMouser() && !isBaby() && hasCustomer()) say("mouse.keeper");
+        if (!getWorld().isClient && hand == Hand.MAIN_HAND && !isBaby() && hasCustomer()) {
+            if (isMouser()) say("mouse.keeper");
+            else if (isOld()) say("elder");
+        }
         return result;
     }
 
@@ -293,19 +313,23 @@ public class HobbitEntity extends FolkEntity {
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
         nbt.putBoolean("Mouser", isMouser());
+        nbt.putBoolean("Elder", isElder());
+        nbt.putBoolean("Granny", isGranny());
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         dataTracker.set(MOUSER, nbt.getBoolean("Mouser"));
+        dataTracker.set(OLD, nbt.getBoolean("Elder") ? 1 : nbt.getBoolean("Granny") ? 2 : 0);
         super.readCustomDataFromNbt(nbt);
+        if (isOld()) getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(0.19);
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "move", 5, state -> state.setAndContinue(
-                activity() == POSE_SMOKE ? SMOKE : hasVehicle() ? SIT : state.isMoving() ? WALK
-                        : activity() == POSE_DANCE ? DANCE : activity() == POSE_SIT ? SIT : IDLE)));
+                activity() == POSE_SMOKE ? SMOKE : hasVehicle() ? SIT : state.isMoving() ? (isOld() ? OLD_WALK : WALK)
+                        : activity() == POSE_DANCE ? DANCE : activity() == POSE_SIT ? SIT : isOld() ? OLD_IDLE : IDLE)));
         AnimationController<HobbitEntity> action = new AnimationController<>(this, "action", 3, state -> PlayState.STOP);
         action.triggerableAnim("greet", RawAnimation.begin().then("animation.hobbit.greet", Animation.LoopType.PLAY_ONCE));
         controllers.add(action);

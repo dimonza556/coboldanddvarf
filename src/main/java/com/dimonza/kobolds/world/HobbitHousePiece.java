@@ -25,13 +25,29 @@ public class HobbitHousePiece extends SimpleStructurePiece {
     public static final BlockPos DOORSTEP = new BlockPos(6, 1, 9);
     public static final BlockPos TRAPDOOR = new BlockPos(4, 1, 2);
 
+    private final boolean green;
+
     public HobbitHousePiece(StructureTemplateManager manager, int kind, BlockPos pos, BlockRotation rotation) {
-        super(ModStructures.HOBBIT_HOUSE_PIECE, 0, manager, KoboldsDwarves.id("hobbit_house_" + kind),
-                "kobolds_dwarves:hobbit_house_" + kind, data(rotation), pos);
+        this(manager, "hobbit_house_" + kind, false, pos, rotation);
+    }
+
+    private HobbitHousePiece(StructureTemplateManager manager, String name, boolean green, BlockPos pos, BlockRotation rotation) {
+        super(ModStructures.HOBBIT_HOUSE_PIECE, 0, manager, KoboldsDwarves.id(name), "kobolds_dwarves:" + name, data(rotation), pos);
+        this.green = green;
+    }
+
+    /** the party tree in the middle of the village */
+    public static HobbitHousePiece green(StructureTemplateManager manager, BlockPos pos) {
+        return new HobbitHousePiece(manager, "hobbit_green", true, pos, BlockRotation.NONE);
+    }
+
+    public boolean isGreen() {
+        return green;
     }
 
     public HobbitHousePiece(StructureTemplateManager manager, NbtCompound nbt) {
         super(ModStructures.HOBBIT_HOUSE_PIECE, nbt, manager, id -> data(BlockRotation.valueOf(nbt.getString("Rot"))));
+        green = nbt.getBoolean("Green");
     }
 
     private static StructurePlacementData data(BlockRotation rotation) {
@@ -69,6 +85,7 @@ public class HobbitHousePiece extends SimpleStructurePiece {
     protected void writeNbt(StructureContext context, NbtCompound nbt) {
         super.writeNbt(context, nbt);
         nbt.putString("Rot", placementData.getRotation().name());
+        nbt.putBoolean("Green", green);
     }
 
     @Override
