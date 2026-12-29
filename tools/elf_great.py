@@ -10,7 +10,8 @@ def great(st, seed=5):
         if y >= 0: s.v[x, y, z] = (b, p)
     def free(x, y, z, b, **p):
         if y >= 0 and (x, y, z) not in s.v: s.v[x, y, z] = (b, p)
-    def clear(x, y, z): s.v.pop((x, y, z), None)
+    air = set()
+    def clear(x, y, z): s.v.pop((x, y, z), None); air.add((x, y, z))
     def disc(cx, cz, r):
         for x in range(int(cx - r) - 1, int(cx + r) + 2):
             for z in range(int(cz - r) - 1, int(cz + r) + 2):
@@ -187,7 +188,23 @@ def great(st, seed=5):
                     else:
                         for i, c in enumerate(cells): put(vx, c, vz, 'cave_vines' if i == len(cells) - 1 else 'cave_vines_plant', berries=str(i == len(cells) - 1 or n.random() < .15).lower())
                     break
-    return s
+    for x, y, z in list(s.v):                                               # join up the railings
+        b, props = s.v[x, y, z]
+        if b.endswith('_fence'):
+            for side, (dx, dz) in dict(east=(1, 0), west=(-1, 0), south=(0, 1), north=(0, -1)).items():
+                props[side] = str(s.v.get((x + dx, y, z + dz), ('',))[0].endswith('_fence')).lower()
+    for y, r in ((H1, 10.6), (H2, 7.6)):                                    # nothing may grow into the living space
+        for x, z, _ in disc(C, C, r):
+            for up in (1, 2, 3):
+                if (x, y + up, z) not in s.v: air.add((x, y + up, z))
+    s.inside = {c for c in air if c not in s.v and c[1] >= 0}
+    def on_floor(who, a, r, y, role):
+        x, z = map(round, pol(math.radians(a), r)); return who, x, y, z, {'Role': role}
+    s.put_loot = (C + 2, 0, C + 1); put(*s.put_loot, 'barrel', facing='up'); s.loot = {s.put_loot: 'elf'}
+    mobs = [on_floor('elf', 270, 6, H2 + 1, 2), on_floor('elf', 250, 9, H1 + 1, 1), on_floor('elf', 40, 9, H1 + 1, 0),
+            on_floor('elf', 140, 9, H1 + 1, 0), ('elf', C + 5, 0, C - 14, {'Role': 1}), ('elf_child', C - 5, 0, C - 13, {'Role': 1})]
+    s.no_air = True
+    return s, mobs
 
 def glade(s, n=None):
     """The ground about the tree: a moon well, a stone walk to it, moss, flowers and glowing things."""
@@ -207,7 +224,7 @@ def glade(s, n=None):
     for x in range(C - 20, C + 21):
         for z in range(C - 22, C + 21):
             d = math.hypot(x - C, z - C); r = n.random()
-            if abs(x - C) < 2 and wz + 4 < z < C - 3: free(x, 0, z, 'smooth_quartz_slab' if r < .7 else 'moss_carpet', type='bottom'); continue
+            if abs(x - C) < 2 and wz + 4 < z < C - 3: free(x, 0, z, *(('smooth_quartz_slab', ) if r < .7 else ('moss_carpet',)), **({'type': 'bottom'} if r < .7 else {})); continue
             if d > 21 or math.hypot(x - C, z - wz) < 5: continue
             if r < .10: free(x, 0, z, 'moss_carpet')
             elif r < .16: free(x, 0, z, ('fern', 'grass', 'grass')[int(r * 997) % 3])

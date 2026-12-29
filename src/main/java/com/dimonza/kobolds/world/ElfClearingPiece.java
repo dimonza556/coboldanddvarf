@@ -18,7 +18,7 @@ import java.util.List;
 
 /** Fells the wild trees where the village trees and bridges are about to stand. */
 public class ElfClearingPiece extends StructurePiece {
-    private static final int RADIUS = 11, DEPTH = 8, HEIGHT = 34;
+    private static final int RADIUS = 11, ELDER_RADIUS = 23, DEPTH = 8, HEIGHT = 52;
     private final int[] spots;    // x, y, z ...
 
     private ElfClearingPiece(BlockBox box, int[] spots) {
@@ -41,8 +41,8 @@ public class ElfClearingPiece extends StructurePiece {
             spots[i++] = p.getZ();
             box.encompass(p);
         }
-        return new ElfClearingPiece(new BlockBox(box.getMinX() - RADIUS, box.getMinY() - DEPTH, box.getMinZ() - RADIUS,
-                box.getMaxX() + RADIUS, box.getMaxY() + HEIGHT, box.getMaxZ() + RADIUS), spots);
+        return new ElfClearingPiece(new BlockBox(box.getMinX() - ELDER_RADIUS, box.getMinY() - DEPTH, box.getMinZ() - ELDER_RADIUS,
+                box.getMaxX() + ELDER_RADIUS, box.getMaxY() + HEIGHT, box.getMaxZ() + ELDER_RADIUS), spots);
     }
 
     @Override
@@ -58,7 +58,8 @@ public class ElfClearingPiece extends StructurePiece {
             for (int z = Math.max(boundingBox.getMinZ(), chunkBox.getMinZ()); z <= Math.min(boundingBox.getMaxZ(), chunkBox.getMaxZ()); z++) {
                 for (int i = 0; i + 2 < spots.length; i += 3) {
                     int dx = x - spots[i], dz = z - spots[i + 2];
-                    if (dx * dx + dz * dz > RADIUS * RADIUS) continue;
+                    int radius = i == 0 ? ELDER_RADIUS : RADIUS;      // the first spot is the elder tree
+                    if (dx * dx + dz * dz > radius * radius) continue;
                     for (int y = spots[i + 1] - DEPTH; y <= spots[i + 1] + HEIGHT; y++) {
                         BlockState state = world.getBlockState(at.set(x, y, z));
                         if (state.isIn(BlockTags.LOGS) || state.isIn(BlockTags.LEAVES) || state.isOf(Blocks.VINE) || state.isOf(Blocks.BEE_NEST)

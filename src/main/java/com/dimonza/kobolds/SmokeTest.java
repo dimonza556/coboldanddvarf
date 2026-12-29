@@ -164,11 +164,15 @@ public final class SmokeTest {
             if (!(child instanceof com.dimonza.kobolds.world.ElfTreePiece tree)) continue;
             trees++;
             if (tree.name().equals("elf_tree_elder")) {
-                BlockPos foot = tree.toWorld(new BlockPos(14, 0, 14));
-                view("elf_village", at(foot.add(0, 34, -52)) + "0 26");
-                view("elf_side", at(foot.add(0, 16, -40)) + "0 2");
-                view("elf_platform", at(foot.add(5, 16, -5)) + "45 12");
-                view("elf_ground", at(foot.add(3, 2, -16)) + "0 -20");
+                BlockPos foot = tree.toWorld(new BlockPos(com.dimonza.kobolds.world.ElfTreePiece.ELDER_TRUNK, 0, com.dimonza.kobolds.world.ElfTreePiece.ELDER_TRUNK));
+                // the elder's door looks towards -z of its template, turned like the tree
+                BlockPos door = tree.toWorld(new BlockPos(com.dimonza.kobolds.world.ElfTreePiece.ELDER_TRUNK, 0, 0)).subtract(foot);
+                int dx = Integer.signum(door.getX()), dz = Integer.signum(door.getZ());
+                int yaw = dz < 0 ? 0 : dz > 0 ? 180 : dx < 0 ? -90 : 90;
+                view("elf_village", at(foot.add(dx * 62, 46, dz * 62)) + yaw + " 24");
+                view("elf_side", at(foot.add(dx * 44, 22, dz * 44)) + yaw + " 3");
+                view("elf_platform", at(foot.add(dx * 9, 14, dz * 9)) + (yaw + 35) + " 8");
+                view("elf_ground", at(foot.add(dx * 23, 4, dz * 23)) + yaw + " -8");
             } else if (tree.name().equals("elf_range")) {
                 view("elf_range", at(tree.toWorld(new BlockPos(4, 4, -4))) + "0 18");
             }

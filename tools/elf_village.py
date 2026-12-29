@@ -1,5 +1,6 @@
 """The templates of the elven village, its loot, names and worldgen. build() gets make_resources' namespace."""
 import json, math, random
+import elf_great
 
 TRUNK = 14
 HEIGHT = {'elf_tree_elder': 14, 'elf_song': 11, 'elf_tree_archer': 11, 'elf_tree_garden': 10, 'elf_tree_workshop': 12}
@@ -185,7 +186,11 @@ def shooting_range(st):
 def build(G):
     st, save, write, item, chest, NS, A, D = (G[k] for k in ('st', 'save', 'write', 'item', 'chest', 'NS', 'A', 'D'))
     for kind in HEIGHT:
-        s, mobs = tree(st, kind)
+        if kind == 'elf_tree_elder':
+            s, mobs = elf_great.great(st)
+            elf_great.glade(s)
+        else:
+            s, mobs = tree(st, kind)
         assert min(min(p) for p in s.v) >= 0, kind
         s.no_air = True
         print(kind, save(s, f'{D}/structures/{kind}.nbt', mobs))

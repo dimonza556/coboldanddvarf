@@ -22,7 +22,11 @@ import net.minecraft.world.gen.chunk.ChunkGenerator;
 /** One tree of an elven village (or the archery range on the ground), from a template of tools/elves.py. */
 public class ElfTreePiece extends SimpleStructurePiece {
     /** where the trunk stands in a tree template */
-    public static final int TRUNK = 14;
+    public static final int TRUNK = 14, ELDER_TRUNK = 23;
+
+    public static int trunk(String name) {
+        return name.equals("elf_tree_elder") ? ELDER_TRUNK : TRUNK;
+    }
     private final String name;
 
     public ElfTreePiece(StructureTemplateManager manager, String name, BlockPos pos, BlockRotation rotation) {
@@ -53,7 +57,7 @@ public class ElfTreePiece extends SimpleStructurePiece {
         super.generate(world, accessor, generator, random, chunkBox, chunkPos, pivot);
         if (name.equals("elf_range")) return;
         // the trunk and its roots go down until they meet the ground
-        BlockPos base = toWorld(new BlockPos(TRUNK, 0, TRUNK));
+        BlockPos base = toWorld(new BlockPos(trunk(name), 0, trunk(name)));
         BlockPos.Mutable at = new BlockPos.Mutable();
         for (int x = -2; x <= 2; x++) {
             for (int z = -2; z <= 2; z++) {
