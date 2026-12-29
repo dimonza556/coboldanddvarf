@@ -70,6 +70,19 @@ def reef(path):
             for k, m in enumerate((root, root + 7, root + 12)): add(t, i * q + k * .12, flute(m, 4 * q, .12))
     save(t, path)
 
+def elves(path):
+    """a slow air for flute over a harp"""
+    q = .55
+    tune = [76, 0, 79, 81, 83, 0, 81, 79, 76, 0, 74, 76, 79, 0, 0, 0, 81, 0, 83, 86, 88, 0, 86, 83, 81, 79, 81, 0, 76, 0, 0, 0]
+    chords = [(52, 59, 64, 67), (48, 55, 60, 64), (43, 50, 59, 62), (50, 57, 62, 66), (45, 52, 60, 64), (48, 55, 64, 67), (50, 57, 62, 66), (52, 59, 64, 71)]
+    t = np.zeros(int(R * (len(tune) * q + 4)))
+    for i, n in enumerate(tune):
+        if n:
+            add(t, i * q, flute(n, q * (2.2 if i + 1 < len(tune) and not tune[i + 1] else 1.1), .2)); add(t, i * q, bell(n + 12, 1.6, .05))
+        chord = chords[i // 4]
+        add(t, i * q, pluck(chord[i % 4], 1.6, .3)); add(t, i * q + q / 2, pluck(chord[(i + 2) % 4] + 12, 1.0, .12))
+    save(t, path)
+
 def squeak(path, chirps, base):
     out = np.zeros(int(R * .5))
     for k in range(chirps):
@@ -80,4 +93,4 @@ def squeak(path, chirps, base):
 
 def build(folder):
     squeak(f'{folder}/squeak1.ogg', 2, 3600); squeak(f'{folder}/squeak2.ogg', 3, 4100); squeak(f'{folder}/squeak3.ogg', 1, 3900)
-    tavern(f'{folder}/tavern.ogg'); reef(f'{folder}/reef.ogg')
+    tavern(f'{folder}/tavern.ogg'); reef(f'{folder}/reef.ogg'); elves(f'{folder}/elves.ogg')

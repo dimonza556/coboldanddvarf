@@ -45,7 +45,7 @@ import java.util.UUID;
  * routine, gossip, celebrate, follow friends on adventures and patch up their village after explosions.
  */
 public abstract class FolkEntity extends MerchantEntity implements GeoEntity, Speaker {
-    public static final int POSE_NONE = 0, POSE_SIT = 1, POSE_DANCE = 2, POSE_SMOKE = 3;
+    public static final int POSE_NONE = 0, POSE_SIT = 1, POSE_DANCE = 2, POSE_SMOKE = 3, POSE_SING = 4, POSE_SHOOT = 5;
     private static final TrackedData<String> SPEECH = DataTracker.registerData(FolkEntity.class, TrackedDataHandlerRegistry.STRING);
     private static final TrackedData<Integer> ACTIVITY = DataTracker.registerData(FolkEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final int FRIEND = 30;
@@ -361,7 +361,7 @@ public abstract class FolkEntity extends MerchantEntity implements GeoEntity, Sp
             }
             if (speechTicks == 0 && random.nextInt(60) == 0) say("festival");
         } else if (there && isEvening()) {
-            pose = random.nextInt(8) == 0 ? POSE_DANCE : POSE_SIT;
+            pose = eveningPose();
             getNavigation().stop();
         } else if (there && isNight()) {
             pose = POSE_SIT;
@@ -370,7 +370,7 @@ public abstract class FolkEntity extends MerchantEntity implements GeoEntity, Sp
         } else if (there && !isBaby() && random.nextInt(5) == 0) {
             getLookControl().lookAt(place.getX() + 0.5, place.getY() + 0.5, place.getZ() + 0.5);
             workSwing();
-            playSound(SoundEvents.BLOCK_ANVIL_USE, 0.15f, 1.4f + random.nextFloat() * 0.3f);
+            workSound();
             if (speechTicks == 0 && random.nextInt(6) == 0) say(voice() + ".work");
         }
         dataTracker.set(ACTIVITY, pose);
@@ -383,8 +383,20 @@ public abstract class FolkEntity extends MerchantEntity implements GeoEntity, Sp
         if (last != null && now - last < 20 * 24 && now >= last) return;
         if (getWorld().getClosestPlayer(bell.getX(), bell.getY(), bell.getZ(), 32, false) == null) return;
         MUSIC.put(bell, now);
-        getWorld().playSound(null, bell, voice().equals("dwarf") ? KoboldsDwarves.TAVERN_TUNE : KoboldsDwarves.REEF_TUNE,
+        getWorld().playSound(null, bell, tune(),
                 SoundCategory.RECORDS, isFestival() ? 2.0f : 1.2f, 1.0f);
+    }
+
+    protected int eveningPose() {
+        return random.nextInt(8) == 0 ? POSE_DANCE : POSE_SIT;
+    }
+
+    protected void workSound() {
+        playSound(SoundEvents.BLOCK_ANVIL_USE, 0.15f, 1.4f + random.nextFloat() * 0.3f);
+    }
+
+    protected net.minecraft.sound.SoundEvent tune() {
+        return voice().equals("dwarf") ? KoboldsDwarves.TAVERN_TUNE : KoboldsDwarves.REEF_TUNE;
     }
 
     /** walks to the place the current hour calls for */

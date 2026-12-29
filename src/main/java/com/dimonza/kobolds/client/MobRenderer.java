@@ -20,6 +20,13 @@ public class MobRenderer<T extends LivingEntity & GeoEntity> extends GeoEntityRe
         addRenderLayer(new GlowLayer<>(this, name));
     }
 
+    /** for a renderer that brings its own model and adds its own glow */
+    protected MobRenderer(EntityRendererFactory.Context context, software.bernie.geckolib.model.GeoModel<T> model, float scale) {
+        super(context, model);
+        withScale(scale);
+        shadowRadius = 0.5f;
+    }
+
     @Override
     public void render(T entity, float entityYaw, float partialTick, MatrixStack matrices, VertexConsumerProvider buffers, int light) {
         // children are small and have no beards yet

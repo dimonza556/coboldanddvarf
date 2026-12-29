@@ -37,7 +37,8 @@ public final class SmokeTest {
     private static final Logger LOG = LoggerFactory.getLogger("KD-SMOKE");
     private static final String[] STRUCTURES = {"dwarf_house", "dwarf_forge", "dwarf_tower", "kobold_den", "kobold_shrine", "kobold_tower",
             "dwarf_village_iron", "dwarf_village_diamond", "dwarf_village_emerald", "kobold_village", "triton_ruins", "triton_grotto",
-            "hobbit_house_0", "hobbit_house_1"};
+            "hobbit_house_0", "hobbit_house_1", "elf_tree_elder", "elf_song", "elf_tree_archer", "elf_tree_garden",
+            "elf_tree_workshop", "elf_range"};
     private static int ticks = -1;
 
     public static void register() {
@@ -75,6 +76,7 @@ public final class SmokeTest {
         natural(world, "triton_ruins");
         natural(world, "triton_grotto");
         natural(world, "hobbit_village");
+        natural(world, "elf_village");
         natural(world, "kobold_village");
         world.setTimeOfDay(13000);      // evening: villagers should gather at their bells
         ticks = 0;
@@ -126,6 +128,10 @@ public final class SmokeTest {
             return;
         }
         BlockBox box = start.getBoundingBox();
+        if (name.equals("elf_village")) {
+            elfViews(world, start);
+            return;
+        }
         if (name.equals("hobbit_village")) {
             hobbitViews(start);
             return;
@@ -149,6 +155,26 @@ public final class SmokeTest {
         } catch (IOException e) {
             LOG.error("FAIL cannot write view", e);
         }
+    }
+
+    private static void elfViews(ServerWorld world, StructureStart start) {
+        int trees = 0, bridges = 0;
+        for (var child : start.getChildren()) {
+            if (child instanceof com.dimonza.kobolds.world.BridgePiece) bridges++;
+            if (!(child instanceof com.dimonza.kobolds.world.ElfTreePiece tree)) continue;
+            trees++;
+            if (tree.name().equals("elf_tree_elder")) {
+                BlockPos foot = tree.toWorld(new BlockPos(14, 0, 14));
+                view("elf_village", at(foot.add(0, 34, -52)) + "0 26");
+                view("elf_side", at(foot.add(0, 16, -40)) + "0 2");
+                view("elf_platform", at(foot.add(5, 16, -5)) + "45 12");
+                view("elf_ground", at(foot.add(3, 2, -16)) + "0 -20");
+            } else if (tree.name().equals("elf_range")) {
+                view("elf_range", at(tree.toWorld(new BlockPos(4, 4, -4))) + "0 18");
+            }
+        }
+        LOG.info("OK natural elf_village trees={} bridges={} box={} elves={}", trees, bridges, start.getBoundingBox(),
+                world.getEntitiesByClass(com.dimonza.kobolds.entity.ElfEntity.class, Box.from(start.getBoundingBox()).expand(8), e -> true).size());
     }
 
     private static void hobbitViews(StructureStart start) {

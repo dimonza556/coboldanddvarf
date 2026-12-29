@@ -28,6 +28,15 @@ public final class ModStructures {
     public static final StructurePieceType PATH_PIECE =
             Registry.register(Registries.STRUCTURE_PIECE, KoboldsDwarves.id("hobbit_path"), (StructurePieceType) (context, nbt) -> new PathPiece(nbt));
 
+    public static final StructureType<ElfStructure> ELF_TYPE =
+            Registry.register(Registries.STRUCTURE_TYPE, KoboldsDwarves.id("elf_village"), () -> ElfStructure.CODEC);
+    public static final StructurePieceType ELF_TREE_PIECE =
+            Registry.register(Registries.STRUCTURE_PIECE, KoboldsDwarves.id("elf_tree"), (StructurePieceType.ManagerAware) ElfTreePiece::new);
+    public static final StructurePieceType ELF_CLEARING_PIECE =
+            Registry.register(Registries.STRUCTURE_PIECE, KoboldsDwarves.id("elf_clearing"), (StructurePieceType) (context, nbt) -> new ElfClearingPiece(nbt));
+    public static final StructurePieceType BRIDGE_PIECE =
+            Registry.register(Registries.STRUCTURE_PIECE, KoboldsDwarves.id("elf_bridge"), (StructurePieceType) (context, nbt) -> new BridgePiece(nbt));
+
     public static void register() {
     }
 }

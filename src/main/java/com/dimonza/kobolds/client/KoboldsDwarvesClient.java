@@ -20,6 +20,7 @@ public class KoboldsDwarvesClient implements ClientModInitializer {
         EntityRendererRegistry.register(KoboldsDwarves.MECH_DOG, context -> new MobRenderer<>(context, "mech_dog", 1.0f));
         EntityRendererRegistry.register(KoboldsDwarves.SHOT, FlyingItemEntityRenderer::new);
         EntityRendererRegistry.register(Burrows.HOBBIT, HobbitRenderer::new);
+        EntityRendererRegistry.register(com.dimonza.kobolds.Groves.ELF, ElfRenderer::new);
         EntityRendererRegistry.register(Burrows.MOUSE, context -> new MobRenderer<>(context, "pet_mouse", 0.75f));
         EntityRendererRegistry.register(Burrows.ROCKING_CHAIR, context -> new MobRenderer<>(context, "rocking_chair", 1.0f));
         BlockEntityRendererFactories.register(KoboldsDwarves.GEAR_ENTITY, context -> new GearRenderer());

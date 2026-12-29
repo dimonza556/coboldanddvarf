@@ -15,6 +15,14 @@
    }
   ]
  },
+ "music.elves": {
+  "sounds": [
+   {
+    "name": "kobolds_dwarves:elves",
+    "stream": true
+   }
+  ]
+ },
  "entity.mouse.squeak": {
   "subtitle": "subtitles.kobolds_dwarves.mouse",
   "sounds": [

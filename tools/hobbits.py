@@ -577,6 +577,6 @@ print('hobbit_green', save(out, f'{D}/structures/hobbit_green.nbt', moved))
 write(f'{D}/worldgen/structure/hobbit_village.json', {"type": f"{NS}:hobbit_village", "biomes": f"#{NS}:has_structure/hobbit_village",
     "step": "top_layer_modification", "spawn_overrides": {}, "terrain_adaptation": "none"})
 write(f'{D}/tags/worldgen/biome/has_structure/hobbit_village.json', {"replace": False, "values": [f"minecraft:{b}" for b in (
-    'meadow', 'windswept_hills', 'windswept_forest', 'windswept_gravelly_hills', 'cherry_grove', 'plains', 'sunflower_plains', 'forest', 'birch_forest', 'flower_forest')]})
+    'meadow', 'windswept_hills', 'windswept_forest', 'windswept_gravelly_hills', 'cherry_grove', 'plains', 'sunflower_plains')]})
 write(f'{D}/worldgen/structure_set/hobbit_villages.json', {"structures": [{"structure": f"{NS}:hobbit_village", "weight": 1}],
     "placement": {"type": "minecraft:random_spread", "spacing": 22, "separation": 8, "salt": 90817263}})

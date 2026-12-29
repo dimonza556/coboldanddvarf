@@ -1,0 +1,7 @@
+{
+ "type": "kobolds_dwarves:elf_village",
+ "biomes": "#kobolds_dwarves:has_structure/elf_village",
+ "step": "top_layer_modification",
+ "spawn_overrides": {},
+ "terrain_adaptation": "none"
+}

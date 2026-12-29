@@ -242,6 +242,7 @@ for lang, table in (('ru_ru', speech.RU), ('en_us', speech.EN)):
     write(p, t)
 music.build(f'{A}/sounds')
 write(f'{A}/sounds.json', {**{f'music.{n}': {"sounds": [{"name": f"{NS}:{n}", "stream": True}]} for n in ('tavern', 'reef')},
+    'music.elves': {"sounds": [{"name": f"{NS}:elves", "stream": True}]},
     'entity.mouse.squeak': {"subtitle": f"subtitles.{NS}.mouse", "sounds": [f"{NS}:squeak1", f"{NS}:squeak2", f"{NS}:squeak3"]}})
 
 # ---- structures and world generation ----
@@ -431,4 +432,7 @@ write(f'{D}/worldgen/structure_set/kobold_villages.json', {"structures": [{"stru
 write(f'{D}/worldgen/structure_set/triton_ruins.json', {"structures": [{"structure": f"{NS}:triton_ruins", "weight": 1}], "placement": {**placement(33017759), "spacing": 24, "separation": 8}})
 write(f'{D}/worldgen/structure_set/triton_grottos.json', {"structures": [{"structure": f"{NS}:triton_grotto", "weight": 1}], "placement": {**placement(60221413), "spacing": 16, "separation": 6}})
 exec(compile(open(f'{HERE}/hobbits.py').read(), 'hobbits', 'exec'))
+exec(compile(open(f'{HERE}/elves.py').read(), 'elves', 'exec'))
+import elf_village
+elf_village.build(globals())
 shutil.rmtree(TMP)
