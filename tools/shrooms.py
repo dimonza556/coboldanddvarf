@@ -28,8 +28,8 @@ def texel(m, i, j, w, h, f, r, kw):
     if m == 'veil':                                                  # lace: a skirt with holes and a scalloped hem
         if f in ('top', 'bottom'): return None if (i + j) % 2 else c('f3ecda')
         if j >= h - 2 and i % 4 in (0, 3): return None
-        if j > h // 3 and (i % 4 == 1 and j % 4 == 1 or i % 4 == 3 and j % 4 == 3): return None
-        return c('f6efdd', .86 if i % 6 == 0 else 1)
+        if j >= h - 5 and i % 4 == 1 and j == h - 4: return c('c9b98f')
+        return c('f1e7d0', .84 if i % 6 == 0 else 1.04 if i % 6 == 3 else 1)
     if m == 'cloak':                                                 # a ragged violet shawl with gold stitching
         if f not in ('top', 'bottom') and j >= h - 3 and (i * 5 + j * 3) % 7 < 3: return None
         if j == h - 5 and i % 2 == 0: return c('e0b552')
@@ -37,16 +37,20 @@ def texel(m, i, j, w, h, f, r, kw):
     if m == 'eyeball':
         if f == 'front' and abs(i - w / 2 + .5) < 2 and abs(j - h / 2 + .5) < 2: return rgb('ffffff') if (i, j) == (w // 2 - 1, h // 2 - 1) else rgb('23170f')
         return c('f4f0dc', .85 if edge else 1)
+    if m == 'nose': return c(kw.get('tone', 'e4bf98'), 1.12 if j < 2 else .82 if edge else 1)
     if m == 'face':
         if f == 'front':
             x, y = i / 2, j / 2
             mood = kw.get('mood')
             eye_l, eye_r = (1.5 <= x < 3, w / 2 - 3 <= x < w / 2 - 1.5) if mood == 'witch' else (1 <= x < 3, w / 2 - 3 <= x < w / 2 - 1)
             top = h / 4 - .5
-            if (eye_l or eye_r) and top <= y < top + 2:
-                if mood == 'witch': return rgb('fff27a') if y >= top + .5 else rgb('2a1a10')
+            if mood == 'witch':                                      # dark sockets with glowing eyes, a crooked smile
+                if (1 <= x < 3.5 or w / 2 - 3.5 <= x < w / 2 - 1) and top - .5 <= y < top + 2:
+                    if (1.5 <= x < 3 or w / 2 - 3 <= x < w / 2 - 1.5) and top + .5 <= y < top + 1.5: return rgb('fff27a')
+                    return c('4a3040')
+                if top + 3.5 <= y < top + 4 and w / 4 - 1.5 <= x < w / 4 + 1.5 or top + 3 <= y < top + 3.5 and w / 4 + 1.5 <= x < w / 4 + 2.5: return c('6e1f33')
+            elif (eye_l or eye_r) and top <= y < top + 2:
                 return rgb('ffffff') if (x % 1 == 0 and y == top) else rgb('2b1b12')
-            if mood == 'witch' and top + 3 <= y < top + 3.5 and w / 4 - 2 <= x < w / 4 + 2: return c('8a2a35')
             if not mood == 'witch' and top + 2.5 <= y < top + 3.5 and (.5 <= x < 2 or w / 2 - 2 <= x < w / 2 - .5): return c('e59a86')
             if not mood and top + 3 <= y < top + 3.5 and w / 4 - 1 <= x < w / 4 + 1: return c('8a5540')
         if kw.get('mood') == 'witch': return c('cdb99c', (.62 if j < h * .28 and f != 'bottom' else .9 if edge else 1))
@@ -73,6 +77,7 @@ def texel(m, i, j, w, h, f, r, kw):
         return c('ffd66a')
     return c('ff00ff')
 _g['texel'] = texel
+_g['GLOW'].add(rgb('fff27a'))
 _g['LABEL'] = {}
 
 def disc(m, bone, y, wide, high, mat, cx=0, cz=0, **kw):
@@ -105,7 +110,7 @@ def witch():
         C('body', x, 9.5, -5, 2, 2, 2, mat, glow=True); C('body', x + .5, 11.5, -4.5, 1, 1, 1, 'root')
     B('head', (0, 18, 0), 'body')
     C('head', -4.5, 18, -4, 9, 8, 8, 'face', mood='witch')
-    C('head', -1, 20.5, -5, 2, 2, 1, 'face')
+    C('head', -1, 20.5, -5, 2, 2, 1, 'nose', tone='c9ad8c'); C('head', -.5, 19.5, -6, 1, 2, 1, 'nose', tone='bd9c7c')
     for x in (-5.5, 4.5):                                                  # thready hair
         C('head', x, 16, -2, 1, 9, 4, 'gill')
     B('cap', (0, 26, 0), 'head', (-7, 0, 4))
@@ -146,10 +151,13 @@ def knight():
     C('body', 6, 22, 0, 1, 4, 1, 'leaf'); C('body', 7, 23, 0, 2, 1, 1, 'leaf'); C('body', 4, 24, 0, 2, 1, 1, 'leaf')
     B('head', (0, 22, -1), 'body')
     C('head', -5, 22, -5, 10, 8, 9, 'face', mood='knight')
-    C('head', -1.5, 23.5, -6.5, 3, 3, 2, 'face')
+    C('head', -1.5, 23.5, -6.5, 3, 3, 2, 'nose', tone='d99a7a')
     for x in (-4.5, 1.5): C('head', x, 27.5, -5.6, 3, 1, 1, 'moss')
     B('beard', (0, 23, -5), 'head')
-    C('beard', -4, 19, -6, 8, 4, 2, 'moss'); C('beard', -3, 15, -6.4, 6, 4, 2, 'moss'); C('beard', -2, 12, -6.6, 4, 3, 1, 'moss'); C('beard', -5.5, 23, -6.2, 4, 1, 1, 'moss'); C('beard', 1.5, 23, -6.2, 4, 1, 1, 'moss')
+    C('beard', -4, 20, -6, 8, 3, 2, 'moss'); C('beard', -3, 17, -6.3, 6, 3, 2, 'moss'); C('beard', -2.5, 14.5, -6.5, 2, 3, 1, 'moss'); C('beard', .5, 15.5, -6.5, 2, 2, 1, 'moss'); C('beard', -1, 13, -6.7, 2, 3, 1, 'moss')
+    for s_ in (1, -1):
+        C('beard', .3 if s_ > 0 else -4.3, 22.6, -6.9, 4, 1, 1, 'moss'); C('beard', 3.6 if s_ > 0 else -5.6, 21, -6.9, 2, 2, 1, 'moss')
+    C('beard', -1.5, 21.6, -6.2, 3, 1, 1, 'root')
     B('sprout', (0, 30, 0), 'head'); C('sprout', -.5, 30, -.5, 1, 3, 1, 'leaf'); C('sprout', .5, 32, -.5, 2, 1, 1, 'leaf'); C('sprout', -2.5, 33, -.5, 2, 1, 1, 'leaf')
     C('sprout', 2, 30, -3, 2, 2, 2, 'shell'); C('sprout', 1.5, 30, -4, 3, 1, 2, 'slug')            # a snail asleep under the hat
     B('cap', (0, 29, 0), 'head', (-6, 0, -3))
