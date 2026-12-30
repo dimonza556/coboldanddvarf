@@ -435,4 +435,6 @@ exec(compile(open(f'{HERE}/hobbits.py').read(), 'hobbits', 'exec'))
 exec(compile(open(f'{HERE}/elves.py').read(), 'elves', 'exec'))
 import elf_village
 elf_village.build(globals())
+import shroom_village
+shroom_village.build(globals())
 shutil.rmtree(TMP)

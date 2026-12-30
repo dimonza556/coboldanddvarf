@@ -109,6 +109,22 @@ public final class ScreenshotTest {
             {"hobbit_dance",
                     "setblock 0 251 2 minecraft:jukebox[has_record=true]{RecordItem:{id:\"minecraft:music_disc_cat\",Count:1b},IsPlaying:1b}",
                     "tp @a 0 250.8 -3.8 0 14"},
+            // the mushroom folk; the last one is pretending
+            {"shrooms", "effect clear @a", "time set noon", "forceload add -16 -16 16 16", "tp @a 0 310.6 -6 0 10",
+                    "fill -10 310 -10 10 310 10 minecraft:moss_block",
+                    "fill -9 311 5 9 317 5 minecraft:stripped_spruce_wood",
+                    "summon kobolds_dwarves:shroom_snail 4 311 1.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[140f,0f]}",
+                    "summon kobolds_dwarves:shroom 1.5 311 0 {NoAI:1b,PersistenceRequired:1b,Role:0,Rotation:[180f,0f]}",
+                    "summon kobolds_dwarves:shroom -0.4 311 0 {NoAI:1b,PersistenceRequired:1b,Role:1,Rotation:[180f,0f]}",
+                    "summon kobolds_dwarves:sporeling -2.1 311 -0.6 {NoAI:1b,PersistenceRequired:1b,Role:0,Rotation:[180f,0f]}",
+                    "summon kobolds_dwarves:sporeling -3.2 311 -0.3 {NoAI:1b,PersistenceRequired:1b,Role:1,Rotation:[180f,0f]}",
+                    "summon kobolds_dwarves:sporeling -4.3 311 -0.6 {NoAI:1b,PersistenceRequired:1b,Role:0,Hidden:1b,Rotation:[180f,0f]}",
+                    "tp @a 0 310.6 -6 0 10"},
+            {"shroom_village", "@kd_shroom_village.txt"},
+            {"shroom_square", "@kd_shroom_square.txt"},
+            {"shroom_night", "time set 18000", "@kd_shroom_square.txt"},
+            // two gates far apart: visit one, walk into the other, pick the first in the list and go
+            {"gate", "#gate"},
     };
 
     public static void register() {
@@ -151,6 +167,16 @@ public final class ScreenshotTest {
                         makeCompanion(server);
                         continue;
                     }
+                    if (command.equals("#gate")) {
+                        run(server, "gamemode survival @a");
+                        for (int x : new int[]{0, 160}) {
+                            run(server, "forceload add " + (x - 8) + " -8 " + (x + 16) + " 16");
+                            run(server, "fill " + (x - 6) + " 289 -6 " + (x + 12) + " 289 12 minecraft:moss_block");
+                            run(server, "place template kobolds_dwarves:shroom_gate " + x + " 289 0");
+                        }
+                        run(server, "tp @a 163.5 290 3.5 0 0");
+                        continue;
+                    }
                     if (command.startsWith("@") && !command.startsWith("@a")) command = read(command.substring(1));
                     run(server, command);
                 }
@@ -178,10 +204,32 @@ public final class ScreenshotTest {
             LoggerFactory.getLogger("KD-SHOT").info("diver: lungs={} tanks={}", diver.getAir(),
                     com.dimonza.kobolds.item.ScubaItem.air(diver.getEquippedStack(net.minecraft.entity.EquipmentSlot.CHEST)));
         });
+        if (SHOTS[shot][0].equals("gate")) gate(client, server, step);
         if (step == PER_SHOT - 5) {
             ScreenshotRecorder.saveScreenshot(client.runDirectory, SHOTS[shot][0] + ".png", client.getFramebuffer(), text -> {
             });
         }
+    }
+
+    private static void gate(MinecraftClient client, MinecraftServer server, int step) {
+        var log = LoggerFactory.getLogger("KD-SHOT");
+        if (step == 90) {
+            client.setScreen(null);
+            server.execute(() -> run(server, "tp @a 3.5 290 -3 0 5"));
+        }
+        if (step == 120) ScreenshotRecorder.saveScreenshot(client.runDirectory, "gate_outside.png", client.getFramebuffer(), text -> {
+        });
+        if (step == 130) server.execute(() -> run(server, "tp @a 3.5 290 3.5 180 0"));
+        if (step == 190) {
+            log.info("gate menu open: {}", client.currentScreen instanceof GateScreen);
+            ScreenshotRecorder.saveScreenshot(client.runDirectory, "gate_menu.png", client.getFramebuffer(), text -> {
+            });
+        }
+        if (step == 200 && client.currentScreen instanceof GateScreen screen) {
+            screen.children().stream().filter(net.minecraft.client.gui.widget.ButtonWidget.class::isInstance).findFirst()
+                    .ifPresent(button -> ((net.minecraft.client.gui.widget.ButtonWidget) button).onPress());
+        }
+        if (step == 260) log.info("after travel: pos={} menu={}", client.player.getBlockPos(), client.currentScreen instanceof GateScreen);
     }
 
     private static String read(String file) {

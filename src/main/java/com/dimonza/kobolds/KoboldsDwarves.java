@@ -118,6 +118,7 @@ public class KoboldsDwarves implements ModInitializer {
         com.dimonza.kobolds.world.ModStructures.register();
         Burrows.register();
         Groves.register();
+        com.dimonza.kobolds.shroom.Shrooms.register();
         Registry.register(Registries.ITEM_GROUP, id("main"), FabricItemGroup.builder()
                 .icon(() -> new ItemStack(COPPER_GEAR))
                 .displayName(Text.translatable("itemGroup.kobolds_dwarves"))
@@ -130,6 +131,7 @@ public class KoboldsDwarves implements ModInitializer {
                     entries.add(MECH_DOG_EGG);
                     Burrows.tab().forEach(entries::add);
                     Groves.tab().forEach(entries::add);
+                    com.dimonza.kobolds.shroom.Shrooms.tab().forEach(entries::add);
                     entries.add(com.dimonza.kobolds.item.DivingGear.GOGGLES);
                     entries.add(com.dimonza.kobolds.item.DivingGear.SCUBA);
                     entries.add(com.dimonza.kobolds.item.DivingGear.CYLINDER);

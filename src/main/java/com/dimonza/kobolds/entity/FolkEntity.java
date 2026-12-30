@@ -45,7 +45,7 @@ import java.util.UUID;
  * routine, gossip, celebrate, follow friends on adventures and patch up their village after explosions.
  */
 public abstract class FolkEntity extends MerchantEntity implements GeoEntity, Speaker {
-    public static final int POSE_NONE = 0, POSE_SIT = 1, POSE_DANCE = 2, POSE_SMOKE = 3, POSE_SING = 4, POSE_SHOOT = 5;
+    public static final int POSE_NONE = 0, POSE_SIT = 1, POSE_DANCE = 2, POSE_SMOKE = 3, POSE_SING = 4, POSE_SHOOT = 5, POSE_HIDE = 6;
     private static final TrackedData<String> SPEECH = DataTracker.registerData(FolkEntity.class, TrackedDataHandlerRegistry.STRING);
     private static final TrackedData<Integer> ACTIVITY = DataTracker.registerData(FolkEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final int FRIEND = 30;
@@ -113,6 +113,24 @@ public abstract class FolkEntity extends MerchantEntity implements GeoEntity, Sp
 
     public UUID companionOf() {
         return companionOf;
+    }
+
+    /** while this is true the resident neither talks, walks nor works */
+    protected boolean dormant() {
+        return false;
+    }
+
+    protected void hush() {
+        dataTracker.set(SPEECH, "");
+        speechTicks = 0;
+        replyDelay = 0;
+        chatPartner = null;
+    }
+
+    /** ties somebody to a player from the start, as with a sporeling planted by a friend */
+    public void settleWith(PlayerEntity player) {
+        befriend(player, 60);
+        home = getBlockPos();
     }
 
     public int friendshipWith(PlayerEntity player) {
@@ -253,6 +271,7 @@ public abstract class FolkEntity extends MerchantEntity implements GeoEntity, Sp
         }
         if (speechTicks > 0 && --speechTicks == 0) dataTracker.set(SPEECH, "");
         if (home == null) home = getBlockPos();
+        if (dormant()) return;
         if (replyDelay > 0 && --replyDelay == 0) say(voice() + ".reply", replyLine);
         if (chatPartner != null) {
             if (speechTicks == 0 && replyDelay == 0 || !chatPartner.isAlive()) chatPartner = null;

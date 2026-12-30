@@ -232,6 +232,9 @@ def decoy(m, cap, mat, stem_w, stem_h, wide):
         for x, z, dy in ((-.36, -.3, 0), (.24, -.4, 0), (.3, .2, 0), (-.4, .2, 0), (-.18, -.14, 3), (.08, .1, 3), (-.05, -.05, 5)):
             C('decoy', round(x * wide), stem_h + 2.4 + dy, round(z * wide), 2, 1, 2, 'wart')
 
+def still3(L, v): return K((0, v), (L, v))
+def others_still(others, L): return {name: SC(still3(L, (0, 0, 0))) for name in others}
+
 def pretend(m, anims, L, others):
     """squash down, swap for the plain mushroom, wobble, and spring back"""
     t0, t1, t2, t3 = 1.0, 1.25, L - 1.9, L - 1.65
@@ -246,6 +249,12 @@ def pretend(m, anims, L, others):
     out.update(others)
     for k, a in anims.items(): a['bones'].setdefault('decoy', SC(K((0, (0, 0, 0)), (a['length'], (0, 0, 0)))))
     anims['hide'] = A(L, False, **out)
+    gone = {name: SC(still3(1, (0, 0, 0))) for name in body}
+    anims['hidden'] = A(3, True, decoy={'scale': K((0, (1, 1, 1)), (3, (1, 1, 1))),
+                                        'rotation': K((0, (0, 0, 0)), (2.2, (0, 0, 0)), (2.35, (0, 0, 5)), (2.5, (0, 0, -4)), (2.65, (0, 0, 0)), (3, (0, 0, 0)))}, **{**gone, **others_still(others, 3)})
+    jump = {name: {'scale': K((0, (0, 0, 0)), (.12, (.8, 1.35, .8)), (.35, (1.15, .85, 1.15)), (.55, (1, 1, 1)), (.8, (1, 1, 1)))} for name in body}
+    anims['popout'] = A(.8, False, decoy=SC(K((0, (1.3, .6, 1.3)), (.12, (0, 0, 0)), (.8, (0, 0, 0)))),
+                        root=P(K((0, (0, 0, 0)), (.25, (0, 9, 0)), (.55, (0, 0, 0)), (.8, (0, 0, 0)))), **jump)
     return anims
 
 # ---------------------------------------------------------------- animations

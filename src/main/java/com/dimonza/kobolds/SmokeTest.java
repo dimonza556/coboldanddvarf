@@ -38,7 +38,7 @@ public final class SmokeTest {
     private static final String[] STRUCTURES = {"dwarf_house", "dwarf_forge", "dwarf_tower", "kobold_den", "kobold_shrine", "kobold_tower",
             "dwarf_village_iron", "dwarf_village_diamond", "dwarf_village_emerald", "kobold_village", "triton_ruins", "triton_grotto",
             "hobbit_house_0", "hobbit_house_1", "elf_tree_elder", "elf_song", "elf_tree_archer", "elf_tree_garden",
-            "elf_tree_workshop", "elf_range"};
+            "elf_tree_workshop", "elf_range", "shroom_village", "shroom_gate"};
     private static int ticks = -1;
 
     public static void register() {
@@ -78,6 +78,8 @@ public final class SmokeTest {
         natural(world, "hobbit_village");
         natural(world, "elf_village");
         natural(world, "kobold_village");
+        natural(world, "shroom_village");
+        growGate(world);
         world.setTimeOfDay(13000);      // evening: villagers should gather at their bells
         ticks = 0;
     }
@@ -132,6 +134,10 @@ public final class SmokeTest {
             elfViews(world, start);
             return;
         }
+        if (name.equals("shroom_village")) {
+            shroomViews(world, box);
+            return;
+        }
         if (name.equals("hobbit_village")) {
             hobbitViews(start);
             return;
@@ -179,6 +185,27 @@ public final class SmokeTest {
         }
         LOG.info("OK natural elf_village trees={} bridges={} box={} elves={}", trees, bridges, start.getBoundingBox(),
                 world.getEntitiesByClass(com.dimonza.kobolds.entity.ElfEntity.class, Box.from(start.getBoundingBox()).expand(8), e -> true).size());
+    }
+
+    private static void shroomViews(ServerWorld world, BlockBox box) {
+        int cx = box.getCenter().getX(), cz = box.getCenter().getZ();
+        view("shroom_village", "tp @a " + cx + " " + (box.getMinY() + 24) + " " + (box.getMinZ() - 8) + " 0 34");
+        view("shroom_square", "tp @a " + (cx - 9) + " " + (box.getMinY() + 7) + " " + (cz - 11) + " -40 16");
+        LOG.info("OK natural shroom_village box={}", box);
+    }
+
+    /** a gate grows on a bare meadow, the way it does beside a friendly village */
+    private static void growGate(ServerWorld world) {
+        BlockPos centre = new BlockPos(-200, -40, 0);
+        for (int cx = -16; cx <= -10; cx++) {
+            for (int cz = -3; cz <= 3; cz++) world.setChunkForced(cx, cz, true);
+        }
+        for (BlockPos p : BlockPos.iterate(centre.add(-20, 0, -20), centre.add(20, 0, 20))) {
+            world.setBlockState(p, Blocks.MOSS_BLOCK.getDefaultState(), 2);
+        }
+        BlockPos gate = com.dimonza.kobolds.shroom.Gates.grow(world, centre);
+        if (gate == null || !world.getBlockState(gate).isOf(com.dimonza.kobolds.shroom.Shrooms.GATE_FLOOR)) LOG.error("FAIL no gate grown: {}", gate);
+        else LOG.info("OK gate grown at {}", gate);
     }
 
     private static void hobbitViews(StructureStart start) {
@@ -249,7 +276,13 @@ public final class SmokeTest {
                 folk.stream().filter(f -> !f.speech().isEmpty()).count(),
                 folk.stream().mapToInt(f -> f.pendingRepairs()).sum(),
                 world.getEntitiesByClass(com.dimonza.kobolds.entity.MechDogEntity.class, all, e -> true).size());
-        chests(world, all);
+        Box wide = new Box(-30000, -64, -30000, 30000, 320, 30000);
+        LOG.info("OK shrooms: grown={} sporelings={} snails={} hidden={}",
+                world.getEntitiesByType(com.dimonza.kobolds.shroom.Shrooms.SHROOM, wide, e -> true).size(),
+                world.getEntitiesByType(com.dimonza.kobolds.shroom.Shrooms.SPORELING, wide, e -> true).size(),
+                world.getEntitiesByType(com.dimonza.kobolds.shroom.Shrooms.SNAIL, wide, e -> true).size(),
+                world.getEntitiesByType(com.dimonza.kobolds.shroom.Shrooms.SPORELING, wide, e -> e.hidden()).size());
+        chests(world, new Box(-50, -64, -50, 2300, 40, 100));
         LOG.info("SMOKE DONE");
         server.stop(false);
     }

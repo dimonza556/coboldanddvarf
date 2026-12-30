@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:block/cube_column",
+ "textures": {
+  "end": "kobolds_dwarves:block/spore_gate_top",
+  "side": "minecraft:block/mushroom_stem"
+ }
+}
